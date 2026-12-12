@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="יפרח מתכות בע״מ: פרגולות אלומיניום, שערים, גדרות, מדרגות ומעקות במתכת. הזינו מידות וקבלו הצעה מסודרת.">
+<title>יפרח מתכות בע״מ | פרגולות, שערים וגדרות</title>
+<meta name="description" content="יפרח מתכות: פרגולות אלומיניום, שערים, גדרות, מדרגות ומעקות. הזינו מידות וקבלו הצעה מסודרת.">
+<link rel="icon" href="logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --obsidian:#0B0D10; --charcoal:#13171E; --slate:#1E242E; --slate-2:#2E3644;
+    --navy:#152842; --blue:#3B6EA5; --white:#F2F4F7; --silver:#98A2B3;
+    --line:rgba(255,255,255,.08); --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Heebo,system-ui,sans-serif;background:var(--obsidian);color:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{width:min(1180px,92%);margin-inline:auto}
+  .eyebrow{font-size:.78rem;letter-spacing:.18em;color:var(--silver);text-transform:uppercase}
+  h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  h2{font-size:clamp(1.8rem,3.6vw,2.8rem);margin:.4rem 0 1rem}
+  .lead{color:var(--silver);max-width:60ch}
+  .hl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+  .skip{position:absolute;inset-inline-start:1rem;top:-4rem;background:var(--white);color:var(--obsidian);padding:.6rem 1rem;border-radius:8px;z-index:100}
+  .skip:focus{top:1rem}
+
+  /* ניווט */
+  header.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 4%;background:linear-gradient(to bottom,rgba(11,13,16,.7),transparent);backdrop-filter:blur(2px)}
+  .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+  .brand img{height:40px;width:auto}
+  .tagline{font-size:.85rem;color:var(--silver);display:none}
+  nav.links{display:flex;gap:1.2rem;font-size:.92rem}
+  nav.links a{text-decoration:none;color:var(--silver);transition:color .25s}
+  nav.links a:hover{color:var(--white)}
+  @media(min-width:900px){.tagline{display:block}}
+  @media(max-width:640px){nav.links a:not(.keep){display:none}}
+
+  /* גיבור */
+  .brand .mark{height:44px;width:auto}
+  .wordmark{display:grid;line-height:1.05}
+  .wordmark b{font-weight:800;font-size:1.05rem;background:linear-gradient(180deg,#F2F4F7 0%,#98A2B3 60%,#3B6EA5 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .wordmark small{font-size:.6rem;letter-spacing:.22em;color:var(--silver);font-weight:500;margin-top:.2rem}
+  /* שכבות תמונה בגלילה: תמונה עולה מלמטה מעל הקודמת, והטקסט מתחלף */
+  .layers{position:relative;height:400vh;background:transparent}
+  .layers-stick{position:sticky;top:0;height:100vh;overflow:hidden}
+  /* שכבות נכנסות בדעיכה חלקה (בלי קו חד), כך שאין פס כהה בין התמונות */
+  .layer{position:absolute;inset:0;background:linear-gradient(160deg,var(--a),var(--b));opacity:0;will-change:opacity,transform}
+  .layer[data-i="0"]{opacity:1;background:url("pergola.jpg") center/cover no-repeat #13171E}
+  .layer[data-i="1"]{background:url("fence.jpg") center/cover no-repeat #1E242E}
+  .layer[data-i="2"]{background:url("stairs.jpg") center/cover no-repeat #13171E}
+  .layer-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,13,16,.88) 0%,rgba(11,13,16,.4) 55%,rgba(11,13,16,.15) 100%);pointer-events:none}
+  .slides{position:absolute;inset:0;z-index:2}
+  .slide{position:absolute;top:50%;inset-inline-start:6%;max-width:560px;opacity:0;will-change:opacity,transform}
+  .slide{pointer-events:none}
+  .slide.on{pointer-events:auto}
+  .slide h2{font-size:clamp(2rem,4.6vw,3.6rem);margin:.5rem 0 1rem}
+  .slide p.body{color:var(--white);opacity:.88;max-width:44ch}
+  .slide .btn{margin-top:1.4rem}
+  .info-btn{display:inline-grid;place-items:center;width:44px;height:44px;margin:1.4rem 0 0 .6rem;vertical-align:top;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:var(--white);font:700 1.1rem/1 Heebo,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+  .info-btn:hover,.info-btn:focus-visible{border-color:var(--blue);background:rgba(59,110,165,.25);outline:none}
+  .info-dlg{width:min(680px,calc(100% - 2rem));max-height:85vh;background:var(--charcoal);color:var(--white);border:1px solid var(--line);border-radius:14px;padding:2rem 2rem 2.2rem;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .info-dlg::backdrop{background:rgba(11,13,16,.72);backdrop-filter:blur(4px)}
+  .info-dlg h3{font-size:1.5rem;margin:0 0 1.2rem}
+  .info-dlg .product-explain{margin:0}
+  .sub-h{font-weight:700;color:var(--white);margin:.3rem 0 0;font-size:.95rem}
+  .chk{display:flex;align-items:center;gap:.5rem}
+  .gate-part[hidden]{display:none}
+  .add-hint{margin:0 0 .6rem;color:var(--white);font-size:.95rem;line-height:1.5}
+  /* סמן עכבר מעוצב: חץ בהיר עם מתאר כהה, וטבעת כחולה על קישורים וכפתורים */
+  html,body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F2F4F7'/%3E%3Cstop offset='1' stop-color='%2398A2B3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M6 4 L6 23 L11.2 18.4 L14.6 26 L17.8 24.6 L14.4 17.2 L21.5 17.2 Z' fill='url(%23g)' stroke='%23152842' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, auto}
+  .nav a,.nav button,.links a{cursor:pointer}
+  a,button,.info-btn,[data-pick],.info-close,.slot,.chip{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='12' fill='%23152842' fill-opacity='.6' stroke='%233B6EA5' stroke-width='2.2'/%3E%3Ccircle cx='17' cy='17' r='3.5' fill='%23F2F4F7'/%3E%3C/svg%3E") 17 17, pointer}
+  .btn.wide{display:block;width:100%;text-align:center;margin-top:1.6rem;padding:1.1rem 1rem;box-sizing:border-box}
+  .info-close{position:absolute;top:1rem;inset-inline-end:1rem;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--white);cursor:pointer;font:inherit}
+  .info-close:hover{border-color:var(--blue)}
+  @media (prefers-reduced-motion:reduce){
+    .layers{height:auto}
+    .layers-stick{position:relative;height:auto;overflow:visible}
+    .layer{position:relative;height:60vh;opacity:1!important;transform:none!important}
+    .slides{position:relative}
+    .slide{position:relative;top:auto;opacity:1!important;transform:none!important;padding:2rem 6%}
+  }
+  /* הגיבור נשאר במקום, והתוכן שאחריו עולה מעליו בגלילה */
+  .hero-wrap{position:sticky;top:0;height:100vh;z-index:0}
+  .content{position:relative;z-index:1}
+  .intro,.projects,#catalog,#about{background:var(--obsidian)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:2.2rem}
+  .tile{position:relative;display:flex;align-items:flex-end;min-height:340px;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid var(--line);isolation:isolate;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+  .tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.14),transparent 60%)}
+  .tile-title{font-size:clamp(2.2rem,4vw,3.2rem);font-weight:800;letter-spacing:-.02em;line-height:1;color:#fff;padding:1.4rem}
+  .tile:hover,.tile:focus-visible,.tile.reveal.in:hover{transform:scale(1.035);box-shadow:0 0 0 1px rgba(59,110,165,.8),0 0 42px 8px rgba(59,110,165,.45)}
+  .hero{position:relative;height:100vh;min-height:620px;overflow:hidden;background:radial-gradient(120% 90% at 70% 20%,#152842 0%,#13171E 45%,#0B0D10 100%)}
+  #heroScene{position:absolute;inset:0;width:100%;height:100%;transform-origin:52% 38%;will-change:transform;background:#1a1f27 url("hero.jpg") center/cover no-repeat}
+  .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(11,13,16,.85) 0%,rgba(11,13,16,.35) 50%,rgba(11,13,16,.1) 100%),linear-gradient(0deg,rgba(11,13,16,.7) 0%,transparent 45%)}
+  .hero-copy{will-change:opacity}
+  .intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+  @media(max-width:800px){.intro-grid{grid-template-columns:1fr}}
+  .facts{list-style:none;display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
+  .facts li{border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;color:var(--silver);font-size:.9rem}
+  .drag{display:flex;gap:1.2rem;overflow-x:auto;scroll-snap-type:x mandatory;cursor:grab;padding:1rem 4% 1.5rem;scrollbar-width:none;user-select:none;-webkit-overflow-scrolling:touch}
+  .drag::-webkit-scrollbar{display:none}
+  .drag.dragging{cursor:grabbing;scroll-snap-type:none}
+  .drag.dragging .pcard{pointer-events:none}
+  .pcard{flex:0 0 min(420px,80vw);margin:0;scroll-snap-align:start;background:var(--charcoal);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .4s}
+  .pcard:hover{border-color:rgba(59,110,165,.5)}
+  .pimg{height:320px;background:linear-gradient(160deg,var(--c1),var(--c2));position:relative}
+  .pimg::after{content:"";position:absolute;inset:auto 12% 14% 12%;height:38%;border:1px solid rgba(255,255,255,.18);border-radius:12px}
+  .pcard figcaption{padding:.9rem 1.1rem;color:var(--silver);font-size:.95rem}
+  .hero-copy{position:absolute;inset-inline-start:4%;bottom:12%;max-width:640px;z-index:2}
+  .hero-copy h1{font-size:clamp(2.2rem,6vw,4.6rem);margin-bottom:1.2rem}
+  .hero-copy p{color:var(--silver);font-size:1.05rem;max-width:44ch;margin-bottom:1.6rem}
+  .scroll-cue{display:inline-flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--silver);text-decoration:none}
+  .scroll-cue span{width:1px;height:38px;background:linear-gradient(var(--silver),transparent);animation:cue 2s var(--ease) infinite}
+  @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(1);transform-origin:bottom;opacity:0}}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.3rem;border-radius:999px;border:1px solid var(--line);background:var(--slate);color:var(--white);text-decoration:none;font-weight:600;cursor:pointer;transition:background .3s,border-color .3s,transform .3s var(--ease)}
+  .btn:hover{background:var(--slate-2);border-color:rgba(59,110,165,.6);transform:translateY(-2px)}
+  .btn.primary{background:var(--blue);border-color:var(--blue)}
+  .btn.primary:hover{background:#4a7fbb}
+  .fallback{background:linear-gradient(180deg,#152842,#0B0D10)}
+
+  /* קטלוג */
+  section{padding:clamp(4rem,8vw,6.5rem) 0}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:2.2rem}
+  .card{background:var(--charcoal);border:1px solid var(--line);border-radius:18px;padding:1.4rem;transition:transform .4s var(--ease),border-color .4s,background .4s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(59,110,165,.5);background:var(--slate)}
+  .card h3{font-size:1.2rem;margin-bottom:.5rem}
+  .card p{color:var(--silver);font-size:.95rem}
+  .card ul{margin:.6rem 0 0;padding-inline-start:1.1rem;color:var(--silver);font-size:.92rem}
+  .card .go{display:inline-block;margin-top:1rem;color:var(--blue);text-decoration:none;font-weight:600}
+
+  /* פרטי מוצר */
+  .product-explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-top:2rem}
+  .opt{background:var(--charcoal);border:1px solid var(--line);border-radius:16px;padding:1.3rem}
+  .opt h4{font-size:1.05rem;margin-bottom:.4rem}
+  .opt p{color:var(--silver);font-size:.95rem}
+  .opt .tags{margin-top:.6rem;font-size:.8rem;color:var(--silver)}
+
+  /* הצעה */
+  /* הטופס צף מעל תמונת הגיבור: הרקע קבוע, והתוכן מעליו */
+  .quote{position:relative;background:linear-gradient(180deg,rgba(11,13,16,.86) 0%,rgba(11,13,16,.78) 100%),url("hero.jpg") center/cover fixed no-repeat #0B0D10;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .quote .wrap{position:relative;z-index:1}
+  .quote-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:2rem;align-items:start;margin-top:2rem}
+  @media(max-width:900px){.quote-grid{grid-template-columns:1fr}}
+  form.q{display:grid;gap:1rem}
+  fieldset{border:1px solid var(--line);border-radius:16px;padding:1.1rem;display:grid;gap:.8rem;background:rgba(11,13,16,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  legend{padding:0 .4rem;color:var(--silver);font-size:.9rem}
+  label{display:grid;gap:.35rem;font-size:.9rem;color:var(--silver)}
+  label .req{color:var(--blue)}
+  input,select,textarea{font:inherit;color:var(--white);background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+  textarea{min-height:90px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+  @media(max-width:560px){.row2{grid-template-columns:1fr}}
+  .hint{font-size:.82rem;color:var(--silver)}
+  .item-box{display:grid;gap:.7rem;border:1px dashed rgba(255,255,255,.14);border-radius:14px;padding:1rem}
+  .item-box .head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+  .item-box button.rm{background:transparent;color:var(--silver);border:1px solid var(--line);border-radius:10px;padding:.35rem .7rem;cursor:pointer}
+  .preview{border:1px solid var(--line);border-radius:16px;padding:1rem;background:var(--obsidian)}
+  .preview svg{width:100%;height:auto;display:block}
+  .preview .cap{font-size:.85rem;color:var(--silver);margin-top:.5rem}
+  .status{min-height:1.4em;font-size:.95rem;color:var(--silver)}
+  .thanks{display:none;background:var(--obsidian);border:1px solid var(--line);border-radius:18px;padding:1.6rem}
+  .thanks.show{display:block}
+
+  /* שעות */
+  .slots{display:flex;flex-wrap:wrap;gap:.5rem}
+  .slots input{position:absolute;opacity:0;pointer-events:none}
+  .slots label.chip{display:inline-block;padding:.5rem .9rem;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--white);font-size:.9rem;transition:background .25s,border-color .25s}
+  .slots input:checked + span{color:var(--white)}
+  .slots label.chip:has(input:checked){background:var(--blue);border-color:var(--blue)}
+  .slots label.chip:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+
+  footer{padding:2.5rem 0;color:var(--silver);font-size:.9rem;border-top:1px solid var(--line)}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+  /* תנועה */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלגו לתוכן</a>
+
+<header class="nav" role="banner">
+  <a class="brand" href="#top" aria-label="יפרח מתכות - דף הבית">
+    <img class="mark" src="logo-mark.png" alt="" aria-hidden="true">
+    <span class="wordmark"><b>יפרח מתכות</b><small>IFRACH METALS LTD</small></span>
+    <span class="tagline">Architectural aluminum pergolas &amp; outdoor systems</span>
+  </a>
+  <nav class="links" aria-label="ניווט ראשי">
+    <a href="#catalog">מוצרים</a>
+    <a href="#quote">הצעה לפי מידות</a>
+    <a href="#about">אודות</a>
+    <a class="keep" href="#contact">צרו קשר</a>
+  </nav>
+</header>
+
+<main id="main">
+<!-- גיבור: סצנת three.js -->
+<div class="hero-wrap">
+<section class="hero" id="top" aria-label="מבוא">
+  <div id="heroScene" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <p class="eyebrow">יפרח מתכות בע״מ</p>
+    <h1>נוצר לאור.<br>מהונדס באלומיניום.<br>מונע על ידי פרט אדריכלי.</h1>
+    <p>פרגולות אלומיניום, שערים, גדרות, מדרגות ומעקות. מידות מדויקות, גימור נקי, ותהליך הצעה שקוף.</p>
+    <a class="scroll-cue" href="#intro"><span></span>גללו למטה</a>
+  </div>
+</section>
+</div>
+
+<div class="content">
+<!-- מבוא ופרויקטים: גלילה רגילה וגרירה אופקית -->
+<!-- שכבות תמונה בגלילה -->
+<section class="layers" id="layers" aria-label="קטגוריות המוצרים בגלילה">
+  <div class="layers-stick">
+    <div class="layer" data-i="0" style="--a:#152842;--b:#3B6EA5"></div>
+    <div class="layer" data-i="1" style="--a:#1E242E;--b:#2E3644"></div>
+    <div class="layer" data-i="2" style="--a:#13171E;--b:#3B6EA5"></div>
+    <div class="layer-veil" aria-hidden="true"></div>
+    <div class="slides">
+      <article class="slide" data-i="0"><p class="eyebrow">פרגולות</p><h2>מרחב מוצל, מתוכנן לפי השמש</h2><p class="body">קירוי ותאורה שקועה, בתכנון מדויק לפי המידות שלכם.</p><a class="btn" href="#p-pergola" data-pick="pergola">לפרטי הפרגולות</a><button class="info-btn" type="button" data-title="פרגולות" data-src="p-pergola" aria-label="הסבר על סוגי הפרגולות">i</button></article>
+      <article class="slide" data-i="1"><p class="eyebrow">שערים וגדרות</p><h2>כניסה וגבול, באותו קו מתכתי</h2><p class="body">שערים מפרופיל מקור, מעוין, הייטק אטום ומנעולים לבחירה. גדרות לפי אורך ודגם, עם שער משולב לפי הצורך.</p><a class="btn" href="#p-gate" data-pick="fencegate">לפרטי השערים והגדרות</a><button class="info-btn" type="button" data-title="שערים וגדרות" data-src="p-gate" aria-label="הסבר על סוגי השערים והגדרות">i</button></article>
+      <article class="slide" data-i="2"><p class="eyebrow">מדרגות ומעקות</p><h2>כל קו במתכת, לפי המידה</h2><p class="body">ספרו לנו מה אתם צריכים, ונחזור עם הצעה מסודרת.</p><a class="btn" href="#p-stairs" data-pick="stairs">לפרטי מדרגות ומעקות</a><button class="info-btn" type="button" data-title="מדרגות ומעקות" data-src="p-stairs" aria-label="הסבר על מדרגות ומעקות">i</button></article>
+    </div>
+  </div>
+</section>
+
+<section class="intro" id="intro" aria-labelledby="introTitle">
+  <div class="wrap intro-grid">
+    <div class="reveal">
+      <p class="eyebrow">עקרונות</p>
+      <h2 id="introTitle">מידות ברורות. בלי הפתעות בדרך.</h2>
+    </div>
+    <div class="reveal">
+      <p class="lead">כל פרויקט נמדד במקום, מתוכנן לפי הצרכים ומיוצר באלומיניום או בפלדה. בעמוד הזה תמצאו דוגמאות מהעבודה, ואחר כך אפשר לבקש הצעה לפי מידות.</p>
+      <ul class="facts"><li>מדידה במקום</li><li>שרטוט לפני ייצור</li><li>גימור מט או מברשת</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="projects" aria-labelledby="projTitle">
+  <div class="wrap">
+    <p class="eyebrow reveal">עבודות נבחרות</p>
+    <h2 id="projTitle" class="reveal">פרויקטים</h2>
+    <p class="hint">גררו עם העכבר, או החליקו באצבע במובייל.</p>
+  </div>
+  <div class="drag" id="dragTrack" tabindex="0" aria-label="גלריית פרויקטים. ניתן לגרור אופקית">
+    <figure class="pcard" style="--c1:#152842;--c2:#2E3644"><div class="pimg"></div><figcaption>פרגולה בחצר פרטית</figcaption></figure>
+    <figure class="pcard" style="--c1:#1E242E;--c2:#3B6EA5"><div class="pimg"></div><figcaption>פרגולת קו אפס על מרפסת</figcaption></figure>
+    <figure class="pcard" style="--c1:#13171E;--c2:#2E3644"><div class="pimg"></div><figcaption>שער כניסה, פרופיל מקור</figcaption></figure>
+    <figure class="pcard" style="--c1:#152842;--c2:#1E242E"><div class="pimg"></div><figcaption>גדר מעוין לאורך הנכס</figcaption></figure>
+    <figure class="pcard" style="--c1:#2E3644;--c2:#13171E"><div class="pimg"></div><figcaption>מעקה מברזל ייחודי</figcaption></figure>
+  </div>
+</section>
+
+<!-- קטלוג -->
+<section id="catalog" aria-labelledby="catTitle">
+  <div class="wrap">
+    <p class="eyebrow reveal">מה אנחנו מייצרים</p>
+    <h2 id="catTitle" class="reveal">מוצרים</h2>
+    <p class="lead reveal">בחרו קטגוריה כדי לראות את האפשרויות ולמלא את השדות שנדרשים להצעה.</p>
+    <div id="p-pergola" class="product-explain" style="margin-top:3rem">
+      <div class="opt reveal"><h4>פרגולה אלומיניום קלאסית</h4><p>מבנה עם עמודים וקורות אלומיניום, ותקרה מכוונת או קבועה. מתאימה לחצר, גג ומרפסת.</p><p class="tags">מידות נדרשות: אורך ורוחב · סוג פרופיל · תאורה שקועה (כמות פסי LED) · קירוי: סנפל או סנטף BH</p></div>
+      <div class="opt reveal"><h4>פרגולת קו אפס תחתון</h4><p>פרגולה שהקורה התחתונה שלה מיושרת לקו אחד עם התקרה, בלי בליטה מתחתיה. מתאימה לעיצוב מינימליסטי.</p><p class="tags">מידות נדרשות: אורך ורוחב · סוג פרופיל · תאורה שקועה · קירוי</p></div>
+    </div>
+    <div id="p-gate" class="product-explain">
+      <div class="opt reveal"><h4>שערים</h4><p>שער מפרופיל מקור, מעוין (40x20 או 70x20), הייטק אטום מדורג, 20x20 או סטריפים. בוחרים את הדגם בטופס.</p><p class="tags">מידות נדרשות: אורך, רוחב וגובה · מספר שערים · סוג מנעול (רגיל או שבת, עם קודן או בלי, ידית משיכה או רגילה)</p></div>
+      <div id="p-fence" class="opt reveal"><h4>גדרות</h4><p>אותם דגמים כמו בשערים, נמדדים לפי אורך הגדר ולפי גובה.</p><p class="tags">מידות נדרשות: אורך וגובה · סוג דגם · סוג מנעול אם יש שער בגדר</p></div>
+    </div>
+    <div id="p-stairs" class="product-explain">
+      <div class="opt reveal"><h4>מדרגות</h4><p>מדרגות מתכת ועץ, לפי המידה והמקום שלכם.</p><p class="tags">מידות נדרשות: אורך, רוחב ומספר שלבים · סוג המדרגה</p></div>
+      <div class="opt reveal"><h4>מעקות</h4><p>מעקות מתכת לאורך מדרגה, מרפסת או גג, לפי המידה שלכם.</p><p class="tags">מידות נדרשות: אורך וגובה · סוג המעקה</p></div>
+    </div>
+    <a class="btn primary wide reveal" href="#quote" data-pick="special">בקשה חופשית להצעת מחיר</a>
+  </div>
+</section>
+
+<!-- חלון הסבר לפי קטגוריה -->
+<dialog id="infoDlg" class="info-dlg" aria-labelledby="infoTitle">
+  <button class="info-close" type="button" aria-label="סגירה">✕</button>
+  <h3 id="infoTitle"></h3>
+  <div id="infoBody"></div>
+</dialog>
+
+<!-- הצעה לפי מידות -->
+<section class="quote" id="quote" aria-labelledby="quoteTitle">
+  <div class="wrap">
+    <p class="eyebrow reveal">הצעה לפי מידות</p>
+    <h2 id="quoteTitle" class="reveal">מלאו את המידות, וההצעה נשלחת אלינו לבדיקה</h2>
+    <p class="lead reveal">לא מוצגים כאן מחירים. ההצעה נבדקת אצלנו ונשלחת אליכם בערוץ שבחרתם. בתצוגה מימין תראו שרטוט פשוט של הבקשה.</p>
+
+    <div class="quote-grid">
+      <form class="q reveal" id="quoteForm" novalidate>
+        <fieldset>
+          <legend>הפריטים שאתם צריכים</legend>
+          <div id="items" style="display:grid;gap:.9rem"></div>
+          <p class="add-hint"><strong>רוצים שער נוסף? לחצו על "הוספת פריט", בחרו "שער" ומלאו את פרטיו.</strong></p>
+          <button type="button" class="btn" id="addItem">+ הוספת פריט</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>פרטי קשר</legend>
+          <div class="row2">
+            <label>שם מלא <span class="req">*</span><input name="name" required autocomplete="name"></label>
+            <label>טלפון <span class="req">*</span><input name="phone" type="tel" inputmode="tel" required dir="ltr" placeholder="050-1234567"></label>
+          </div>
+          <div class="row2">
+            <label>אימייל<input name="email" type="email" autocomplete="email" dir="ltr"></label>
+            <label>אזור מגורים<input name="location" autocomplete="address-level2" placeholder="למשל: חיפה"></label>
+          </div>
+          <label>ערוץ חזרה מועדף
+            <select name="pref"><option>וואטסאפ</option><option>שיחת טלפון</option><option>אימייל</option></select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>מועד לשיחה (אופציונלי)</legend>
+          <label>תאריך<input name="day" type="date" dir="ltr"></label>
+          <div class="slots" role="radiogroup" aria-label="חלון זמן מועדף">
+            <label class="chip"><input type="radio" name="slot" value="בוקר 09-12"><span>בוקר 09–12</span></label>
+            <label class="chip"><input type="radio" name="slot" value="צהריים 12-16"><span>צהריים 12–16</span></label>
+            <label class="chip"><input type="radio" name="slot" value="אחה״צ 16-19"><span>אחה״צ 16–19</span></label>
+          </div>
+        </fieldset>
+
+        <label>הערות חופשיות<textarea name="details" placeholder="צבע או גימור, מיקום ההתקנה, בקשות מיוחדות, מדרגות ומעקות"></textarea></label>
+
+        <input class="hl" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn primary" type="submit" id="submitBtn">שלחו בקשה להצעה</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="reveal">
+        <div class="preview" aria-label="שרטוט של הבקשה">
+          <svg id="drawing" viewBox="0 0 600 360" role="img" aria-labelledby="drawTitle"><title id="drawTitle">שרטוט הבקשה</title></svg>
+          <p class="cap" id="drawCap">מלאו מידות בפריט הראשון כדי לראות שרטוט.</p>
+        </div>
+        <div class="thanks" id="thanks" tabindex="-1" aria-live="polite">
+          <h3>קיבלנו את הבקשה</h3>
+          <p>נבדוק את המידות ונחזור אליכם עם הצעה מסודרת בערוץ שבחרתם.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- אודות -->
+<section id="about" aria-labelledby="aboutTitle">
+  <div class="wrap">
+    <p class="eyebrow reveal">אודות</p>
+    <h2 id="aboutTitle" class="reveal">עבודה מדויקת, מהמידה ועד ההתקנה</h2>
+    <p class="lead reveal">יפרח מתכות בע״מ מייצרת מוצרי מתכת לבית ולעסק: פרגולות, שערים, גדרות ומעקות. הכול נמדד, מתוכנן ומיוצר בהתאם למידות שהלקוח מסר.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div>
+      <img src="logo-mark.png" alt="" aria-hidden="true" style="height:56px;width:auto;margin-bottom:.6rem">
+      <p>יפרח מתכות בע״מ</p>
+    </div>
+    <div>
+      <p>אימייל: <a href="mailto:ifrachmetals@gmail.com">ifrachmetals@gmail.com</a></p>
+      <p>טלפון ופרטים נוספים יופיעו כאן לפני ההשקה.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- הגדרות (ערכים לעדכון לפני ההשקה) ----------
+  const C = {
+    businessName: 'יפרח מתכות בע״מ',
+    quoteUrl: '/ifrach-quote', // אותו אתר ב-Netlify
+    whatsapp: '972500000000' // TODO: מספר הוואטסאפ של העסק בפורמט בינלאומי
+  };
+  const QUOTE_LIVE = !!C.quoteUrl && !/YOUR-|example\.com/i.test(C.quoteUrl);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const TYPES = {
+    fencegate: { label: 'גדר ושער כניסה', unit: 'm2' },
+    gate: { label: 'שער', unit: 'm2' },
+    pergola: { label: 'פרגולה', unit: 'm2' },
+    fence: { label: 'גדר', unit: 'm2' },
+    stairs: { label: 'מדרגות', unit: 'free' },
+    railing: { label: 'מעקה', unit: 'free' },
+    special: { label: 'עבודה ייחודית', unit: 'free' }
+  };
+  // סוגי מוצר לשדה הבחירה. השרת מקבל pergola / gate / fence / other.
+  const GATE_MODELS = ['שער פרופיל מקור', 'מעוין 40x20', 'מעוין 70x20', 'הייטק אטום מדורג', '20x20', 'סטריפים'];
+  const LOCKS = ['רגיל', 'שבת', 'שבת עם קודן', 'רגיל עם קודן'];
+  const HANDLES = ['ידית משיכה', 'ידית רגילה'];
+  const PERGOLA_TYPES = ['אלומיניום קלאסית', 'קו אפס תחתון'];
+  const ROOFS = ['סנפל', 'סנטף BH'];
+  const COLORS = ['מט שחור', 'אפור מברשת', 'כחול עמוק'];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- תנועה: חשיפה בגלילה ----------
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 }) : null;
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  // ---------- סצנת three.js ----------
+  function setupHero() {
+    const host = $('heroScene');
+    if (!window.THREE || !host) { host.parentElement.classList.add('fallback'); return; }
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+    catch (e) { host.parentElement.classList.add('fallback'); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x0b0d10, 14, 34);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, 1.6, 11);
+
+    // חדר: קירות כהים
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x13171e, roughness: 0.9, metalness: 0.1 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.6, metalness: 0.2 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -1.2; scene.add(floor);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), wallMat);
+    back.position.set(0, 4.8, -6); scene.add(back);
+
+    // חלונות מקושתים: מלבן עם קשת, מלא בשמיים בגווני כחול
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 256; skyCanvas.height = 512;
+    const g = skyCanvas.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, '#152842'); grad.addColorStop(0.6, '#3B6EA5'); grad.addColorStop(1, '#1e2a3a');
+    g.fillStyle = grad; g.fillRect(0, 0, 256, 512);
+    g.fillStyle = 'rgba(242,244,247,0.12)';
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(60 + i * 30, 120 + (i % 3) * 60, 70, 14, 0, 0, Math.PI * 2); g.fill(); }
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+    const winMat = new THREE.MeshBasicMaterial({ map: skyTex });
+    [-3.6, 0, 3.6].forEach(x => {
+      const shape = new THREE.Shape();
+      shape.moveTo(-0.9, -1.8); shape.lineTo(-0.9, 0.6);
+      shape.absarc(0, 0.6, 0.9, Math.PI, 0, true); shape.lineTo(0.9, -1.8); shape.lineTo(-0.9, -1.8);
+      const w = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), winMat);
+      w.position.set(x, 1.2, -5.9); scene.add(w);
+    });
+
+    // פודיום ותאורה
+    const aluMat = new THREE.MeshStandardMaterial({ color: 0x2e3644, metalness: 0.9, roughness: 0.35 });
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.4, 3.4), new THREE.MeshStandardMaterial({ color: 0x1e242e, roughness: 0.7 }));
+    plinth.position.set(0, -1.0, 0); scene.add(plinth);
+
+    // פרגולה: עמודים, קורות ופתילי לוברים מסתובבים
+    const pergola = new THREE.Group();
+    const postGeo = new THREE.BoxGeometry(0.12, 2.9, 0.12);
+    [[-2.2, -1.4], [2.2, -1.4], [-2.2, 1.4], [2.2, 1.4]].forEach(([x, z]) => {
+      const p = new THREE.Mesh(postGeo, aluMat); p.position.set(x, 0.45, z); pergola.add(p);
+    });
+    const beamGeo = new THREE.BoxGeometry(4.6, 0.14, 0.14);
+    [-1.4, 1.4].forEach(z => { const b = new THREE.Mesh(beamGeo, aluMat); b.position.set(0, 1.95, z); pergola.add(b); });
+    const louvers = [];
+    const louverGeo = new THREE.BoxGeometry(4.6, 0.06, 0.22);
+    for (let i = 0; i < 9; i++) {
+      const l = new THREE.Mesh(louverGeo, aluMat);
+      l.position.set(0, 1.98, -1.6 + i * 0.4);
+      pergola.add(l); louvers.push(l);
+    }
+    scene.add(pergola);
+
+    // קורות אור כחולות
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0x3b6ea5, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false });
+    [-2.4, 0, 2.4].forEach(x => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 9, 24, 1, true), beamMat);
+      cone.position.set(x, 2.8, -1.5); cone.rotation.z = 0.35; scene.add(cone);
+    });
+
+    // שרטוטים תלויים על הקיר
+    const bpCanvas = document.createElement('canvas');
+    bpCanvas.width = 256; bpCanvas.height = 192;
+    const b = bpCanvas.getContext('2d');
+    b.fillStyle = '#152842'; b.fillRect(0, 0, 256, 192);
+    b.strokeStyle = 'rgba(242,244,247,0.55)'; b.lineWidth = 2;
+    b.strokeRect(30, 30, 196, 130); b.beginPath(); b.moveTo(30, 95); b.lineTo(226, 95); b.stroke();
+    const bpTex = new THREE.CanvasTexture(bpCanvas);
+    const bpMat = new THREE.MeshBasicMaterial({ map: bpTex, transparent: true, opacity: 0.8 });
+    [[-6.2, 2.4], [6.2, 2.0]].forEach(([x, y]) => {
+      const bp = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), bpMat);
+      bp.position.set(x, y, -5.9); scene.add(bp);
+    });
+
+    // תאורה
+    scene.add(new THREE.AmbientLight(0x8fa3bd, 0.35));
+    const key = new THREE.DirectionalLight(0x9db8d9, 0.9); key.position.set(-4, 6, 4); scene.add(key);
+    const rim = new THREE.PointLight(0x3b6ea5, 0.8, 14); rim.position.set(3, 1.5, 3); scene.add(rim);
+
+    function resize() {
+      const w = host.clientWidth, h = host.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // גלילה: המצלמה מתקרבת לפרגולה, והלוברים מתכווננים
+    let target = 0, current = 0;
+    window.addEventListener('scroll', () => {
+      const max = host.parentElement.offsetHeight;
+      target = Math.min(window.scrollY / max, 1);
+    }, { passive: true });
+
+    let raf = 0, visible = true;
+    const hero = host.parentElement;
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
+
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      if (!visible) return;
+      current += (target - current) * 0.08;
+      camera.position.z = 11 - current * 2.2;
+      camera.position.x = Math.sin(current * Math.PI) * 0.6;
+      camera.lookAt(0, 0.8, -1);
+      louvers.forEach((l, i) => { l.rotation.x = reduceMotion ? 0.2 : 0.2 + Math.sin(t * 0.0005 + i * 0.4) * 0.12 + current * 0.5; });
+      renderer.render(scene, camera);
+    }
+    if (reduceMotion) { renderer.render(scene, camera); }
+    else { raf = requestAnimationFrame(frame); }
+  }
+  // סצנת three.js הוחלפה בתמונה הראשית (hero.jpg). הפונקציה setupHero שמורה למקרה שנחזור אליה.
+  // try { setupHero(); } catch (e) { $('heroScene').parentElement.classList.add('fallback'); }
+
+  // ---------- חלון הסבר לכל קטגוריה ----------
+  (function setupInfo() {
+    const dlg = $('infoDlg'), body = $('infoBody'), title = $('infoTitle');
+    if (!dlg || !body || !title) return;
+    document.querySelectorAll('.info-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const tpl = document.getElementById(b.dataset.src);
+        let node;
+        if (tpl && tpl.tagName === 'TEMPLATE') node = tpl.content.cloneNode(true);
+        else if (tpl) node = tpl.cloneNode(true);
+        if (!node) return;
+        // העותק בחלון לא צריך מזהים כפולים ולא אנימציית הופעה
+        const holder = document.createElement('div');
+        holder.appendChild(node);
+        holder.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
+        holder.querySelectorAll('.reveal').forEach(function (e) { e.classList.remove('reveal'); });
+        holder.querySelectorAll('[hidden]').forEach(function (e) { e.hidden = false; });
+        body.replaceChildren(...holder.childNodes);
+        title.textContent = b.dataset.title || '';
+        if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      });
+    });
+    dlg.querySelector('.info-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  })();
+
+  // ---------- שכבות תמונה בגלילה ----------
+  (function setupLayers() {
+    const sec = $('layers');
+    if (!sec || reduceMotion) return;
+    const layers = Array.from(sec.querySelectorAll('.layer'));
+    const slides = Array.from(sec.querySelectorAll('.slide'));
+    const N = layers.length;
+    let ticking = false;
+    function update() {
+      ticking = false;
+      const rect = sec.getBoundingClientRect();
+      const total = Math.max(sec.offsetHeight - window.innerHeight, 1);
+      const p = Math.min(Math.max(-rect.top / total, 0), 1);
+      const pos = p * (N - 1);
+      layers.forEach((l, i) => {
+        if (i === 0) return;
+        const r = Math.min(Math.max(pos - (i - 1), 0), 1);
+        l.style.opacity = r.toFixed(3);
+        l.style.transform = 'scale(' + (1.08 - 0.08 * r).toFixed(3) + ')';
+      });
+      slides.forEach((s, i) => {
+        const d = Math.abs(pos - i);
+        s.style.opacity = Math.max(0, 1 - d * 1.4).toFixed(3);
+        s.style.transform = 'translateY(calc(-50% + ' + ((i - pos) * 40).toFixed(1) + 'px))';
+        s.classList.toggle('on', d < 0.5);
+      });
+    }
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
+  // ---------- זום בגלילה לתמונה הראשית ----------
+  (function setupZoom() {
+    const wrap = document.querySelector('.hero-wrap'), scene = $('heroScene'), copy = document.querySelector('.hero-copy');
+    if (!wrap || !scene || !copy || reduceMotion) return;
+    let ticking = false;
+    function update() {
+      ticking = false;
+      // הזום מסתיים אחרי גובה מסך אחד, ואז הדף ממשיך לגלול רגיל למטה
+      const range = Math.max(window.innerHeight, 1);
+      const p = Math.min(Math.max(window.scrollY / range, 0), 1);
+      // מתחיל בגודל מלא ומתקרב עד 1.8, והנקודה במרכז הפרגולה
+      scene.style.transform = 'scale(' + (1 + p * 0.8).toFixed(3) + ')';
+      copy.style.opacity = Math.max(0, 1 - p * 2).toFixed(3);
+    }
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
+  // ---------- גרירה אופקית לפרויקטים (עכבר) ----------
+  (function setupDrag() {
+    const t = $('dragTrack');
+    if (!t) return;
+    let down = false, startX = 0, startLeft = 0;
+    t.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse') return;
+      down = true; startX = e.clientX; startLeft = t.scrollLeft;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) t.classList.add('dragging');
+      t.scrollLeft = startLeft - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false; t.classList.remove('dragging');
+    });
+  })();
+
+  // ---------- פריטים בטופס ----------
+  function itemFields(type) {
+    const o = (name, list, sel = 'opt') => `<label>${name}<select name="${sel}">${list.map(v => `<option>${esc(v)}</option>`).join('')}</select></label>`;
+    const GATE_KINDS = ['שער כניסה', 'שער חנייה', 'שער פשפש'];
+    const gateBlock = title => `
+      <p class="sub-h">${title}</p>
+      ${o('סוג השער', GATE_KINDS, 'kind')}
+      ${numOpt('gwidth', 'רוחב השער (מטר)', 0.5, 15, 0.01, 'למשל 3')}
+      ${numOpt('gheight', 'גובה השער (מטר)', 0.5, 5, 0.01, 'למשל 1.8')}
+      ${o('דגם השער', GATE_MODELS, 'gmodel')}
+      ${numOpt('gqty', 'מספר שערים', 1, 50, 1, '1')}
+      ${o('סוג מנעול', LOCKS, 'lock')}
+      ${o('סוג ידית', HANDLES, 'handle')}`;
+    const numOpt = (name, label, min, max, step, ph) => `<label>${label}<input name="${name}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" placeholder="${ph || ''}"></label>`;
+    const num = (name, label, min, max, step, ph) => `<label>${label} <span class="req">*</span><input name="${name}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" required placeholder="${ph || ''}"></label>`;
+    if (type === 'pergola') return `
+      ${num('width', 'רוחב (מטר)', 0.5, 30, 0.01, 'למשל 4')}
+      ${num('length', 'אורך (מטר)', 0.5, 30, 0.01, 'למשל 6')}
+      ${o('סוג פרגולה', PERGOLA_TYPES)}
+      ${o('קירוי', ROOFS)}
+      <label>תאורה שקועה: כמות פסי LED (מטר)<input name="led" type="number" min="0" max="60" step="0.5" placeholder="0 אם אין"></label>
+      ${o('צבע (לא חובה)', ['לא נבחר'].concat(COLORS))}`;
+    if (type === 'fencegate') return `
+      <p class="sub-h">גדר</p>
+      ${numOpt('length', 'אורך הגדר (מטר)', 0.5, 300, 0.01, 'למשל 12')}
+      ${numOpt('height', 'גובה הגדר (מטר)', 0.5, 5, 0.01, 'למשל 1.8')}
+      ${o('דגם הגדר', GATE_MODELS, 'fmodel')}
+      ${gateBlock('שער')}`;
+    if (type === 'gate') return gateBlock('שער');
+    return `<label>תיאור הפריט<textarea name="free" required placeholder="ספרו מה צריך: מדרגות, מעקה או עבודה ייחודית"></textarea></label>`;
+  }
+
+  function addItem() {
+    const box = $('items');
+    if (box.children.length >= 8) return;
+    const row = document.createElement('div');
+    row.className = 'item-box';
+    row.innerHTML = `
+      <div class="head">
+        <label style="flex:1">סוג מוצר
+          <select name="type">${Object.entries(TYPES).filter(([k]) => k !== 'fence').map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('')}</select>
+        </label>
+        <button type="button" class="rm">הסרה</button>
+      </div>
+      <div class="fields"></div>`;
+    const sel = row.querySelector('select[name="type"]');
+    const fields = row.querySelector('.fields');
+    const render = () => { fields.innerHTML = itemFields(sel.value); bindPreview(); };
+    sel.addEventListener('change', render);
+    row.querySelector('.rm').addEventListener('click', () => { if (box.children.length > 1) row.remove(); else { sel.selectedIndex = 0; render(); } bindPreview(); });
+    box.appendChild(row);
+    render();
+  }
+
+  function readItems() {
+    return Array.from($('items').children).map(row => {
+      const type = row.querySelector('select[name="type"]').value;
+      const get = n => row.querySelector(`[name="${n}"]`);
+      const val = n => (get(n) ? get(n).value : '');
+      const opts = Array.from(row.querySelectorAll('select[name="opt"]')).map(s => s.value);
+      const spec = {
+        type,
+        width: Number(val('width')) || 0,
+        length: Number(val('length')) || 0,
+        height: Number(val('height')) || 0,
+        qty: Number(val('qty')) || 1,
+        gwidth: Number(val('gwidth')) || 0,
+        gheight: Number(val('gheight')) || 0,
+        gqty: Number(val('gqty')) || 1,
+        kind: val('kind'), fmodel: val('fmodel'), gmodel: val('gmodel'), lock: val('lock'), handle: val('handle'),
+        led: Number(val('led')) || 0,
+        opts,
+        free: val('free').trim()
+      };
+      return spec;
+    });
+  }
+
+  // השרת מקבל: pergola / gate / fence / other. השאר נשמר כטקסט בפרטים.
+  function toServerItem(it) {
+    const serverType = ['pergola', 'gate', 'fence'].includes(it.type) ? it.type : 'other';
+    const parts = [];
+    if (it.type === 'pergola') parts.push('סוג: ' + it.opts[0], 'קירוי: ' + it.opts[1], 'LED: ' + it.led + ' מטר', 'צבע: ' + (it.opts[2] || '-'));
+    if (it.type === 'gate' || it.type === 'fence') parts.push('דגם: ' + it.opts[0], 'מנעול: ' + it.opts[1], 'ידית: ' + it.opts[2]);
+    if (it.free) parts.push('תיאור: ' + it.free);
+    return {
+      type: serverType,
+      width: it.type === 'fence' ? it.length : it.width,
+      height: it.type === 'pergola' || it.type === 'gate' || it.type === 'fence' ? (it.type === 'pergola' ? it.length : it.height) : 0,
+      qty: it.qty,
+      spec: parts.join(' | ')
+    };
+  }
+
+  // גדר ושער הם פריט אחד בהצעה. מתפצלים לשתי שורות בשרת: גדר (fence) ושער (gate).
+  function gateToServer(it) {
+    const out = [];
+    const free = it.free ? ' | תיאור: ' + it.free : '';
+    if (it.type === 'fencegate') out.push({ type: 'fence', width: it.length, height: it.height, qty: 1, spec: 'דגם הגדר: ' + (it.fmodel || '-') + free });
+    out.push({ type: 'gate', width: it.gwidth, height: it.gheight, qty: it.gqty, spec: 'סוג: ' + (it.kind || '-') + ' | דגם: ' + (it.gmodel || '-') + ' | מנעול: ' + (it.lock || '-') + ' | ידית: ' + (it.handle || '-') + (it.type === 'gate' ? free : '') });
+    return out;
+  }
+
+  // ---------- שרטוט פשוט ----------
+  function drawPreview() {
+    const svg = $('drawing');
+    const items = readItems();
+    const first = items.find(it => (it.type === 'pergola' && it.width && it.length) || (it.type === 'fencegate' && it.length) || (it.type === 'gate' && it.gwidth));
+    if (!first) {
+      svg.innerHTML = `<title id="drawTitle">שרטוט הבקשה</title><rect x="20" y="20" width="560" height="320" fill="none" stroke="rgba(255,255,255,.12)" stroke-dasharray="6 6"/>`;
+      $('drawCap').textContent = 'מלאו מידות בפריט הראשון כדי לראות שרטוט.';
+      return;
+    }
+    const isLinear = first.type === 'fencegate';
+    const w = first.type === 'pergola' ? first.width : (isLinear ? first.length : first.gwidth);
+    const h = first.type === 'pergola' ? first.length : (isLinear ? first.height : first.gheight);
+    const pxW = 420, pxH = isLinear ? 90 : Math.min(260, Math.max(90, (h || w) / Math.max(w, 1) * pxW));
+    const x0 = (600 - pxW) / 2, y0 = (360 - pxH) / 2 + 10;
+    const lines = [];
+    lines.push(`<rect x="${x0}" y="${y0}" width="${pxW}" height="${pxH}" fill="rgba(59,110,165,.12)" stroke="#3B6EA5" stroke-width="2"/>`);
+    for (let i = 1; i < 6; i++) lines.push(`<line x1="${x0 + pxW * i / 6}" y1="${y0}" x2="${x0 + pxW * i / 6}" y2="${y0 + pxH}" stroke="rgba(242,244,247,.18)"/>`);
+    lines.push(`<line x1="${x0}" y1="${y0 + pxH + 26}" x2="${x0 + pxW}" y2="${y0 + pxH + 26}" stroke="#98A2B3"/>`);
+    lines.push(`<text x="${x0 + pxW / 2}" y="${y0 + pxH + 46}" fill="#F2F4F7" font-size="15" text-anchor="middle" font-family="Heebo, sans-serif">${w || 0} מ׳</text>`);
+    if (!isLinear && h) {
+      lines.push(`<line x1="${x0 - 24}" y1="${y0}" x2="${x0 - 24}" y2="${y0 + pxH}" stroke="#98A2B3"/>`);
+      lines.push(`<text x="${x0 - 30}" y="${y0 + pxH / 2}" fill="#F2F4F7" font-size="15" text-anchor="end" transform="rotate(-90 ${x0 - 30} ${y0 + pxH / 2})" font-family="Heebo, sans-serif">${h} מ׳</text>`);
+    }
+    const label = TYPES[first.type].label + (first.opts[0] ? ' · ' + first.opts[0] : '');
+    lines.push(`<text x="300" y="40" fill="#98A2B3" font-size="14" text-anchor="middle" font-family="Heebo, sans-serif">${esc(label)}</text>`);
+    svg.innerHTML = `<title id="drawTitle">שרטוט הבקשה</title>` + lines.join('');
+    $('drawCap').textContent = 'שרטוט סכמטי לפי המידות שהזנתם. הפרטים המדויקים נבדקים אצלנו לפני ההצעה.';
+  }
+  function bindPreview() { drawPreview(); }
+  $('items').addEventListener('input', drawPreview);
+  $('items').addEventListener('change', drawPreview);
+
+  $('addItem').addEventListener('click', () => { addItem(); });
+  addItem();
+
+  // לחיצה על "לפרטי ..." או על הבקשה החופשית מחליפה את סוג המוצר בטופס לקטגוריה שנלחצה
+  function pickType(t) {
+    const box = $('items');
+    box.replaceChildren();
+    addItem();
+    const sel = box.querySelector('select[name="type"]');
+    if (sel) { sel.value = t; sel.dispatchEvent(new Event('change')); }
+    drawPreview();
+  }
+  document.querySelectorAll('[data-pick]').forEach(a => {
+    a.addEventListener('click', () => pickType(a.dataset.pick));
+  });
+
+  // ---------- שליחה ----------
+  $('quoteForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const status = $('status');
+    if (!form.reportValidity()) { status.textContent = 'יש להשלים את השדות המסומנים.'; return; }
+    const phone = (form.elements.phone.value || '').replace(/[\s\-()]/g, '');
+    const phoneOk = /^0(5\d{8}|7[2-9]\d{7}|[23489]\d{7})$/.test(phone.replace(/^\+972/, '0').replace(/^972/, '0'));
+    if (!phoneOk) { status.textContent = 'נא להזין מספר טלפון ישראלי תקין.'; form.elements.phone.focus(); return; }
+
+    const raw = readItems();
+    const badGate = raw.find(it => (it.type === 'fencegate' && (!it.length || !it.gwidth)) || (it.type === 'gate' && !it.gwidth));
+    if (badGate) { status.textContent = 'בגדר ושער יש למלא אורך גדר ורוחב שער. בשער נוסף יש למלא רוחב שער.'; return; }
+
+    const d = new FormData(form);
+    const items = raw.flatMap(it => (it.type === 'gate' || it.type === 'fencegate') ? gateToServer(it) : [toServerItem(it)]);
+    const when = [d.get('day'), d.get('slot')].filter(Boolean).join(' · ');
+    const payload = {
+      name: (d.get('name') || '').trim(),
+      phone,
+      email: (d.get('email') || '').trim(),
+      location: (d.get('location') || '').trim(),
+      pref: d.get('pref'),
+      details: [when ? 'מועד מועדף: ' + when : '', (d.get('details') || '').trim()].filter(Boolean).join('\n'),
+      website: d.get('website'),
+      items
+    };
+
+    const btn = $('submitBtn');
+    btn.disabled = true; status.textContent = 'שולחים...';
+    let ok = false;
+    if (QUOTE_LIVE) {
+      try {
+        const res = await fetch(C.quoteUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        ok = res.ok;
+      } catch (_) { ok = false; }
+    }
+    if (!ok) {
+      // גיבוי: הבקשה נפתחת בוואטסאפ של העסק כשהשרת לא זמין
+      const text = [C.businessName + ' - בקשה להצעה לפי מידות', 'שם: ' + payload.name, 'טלפון: ' + phone,
+        payload.location ? 'אזור: ' + payload.location : '', ...items.map(it => '- ' + TYPES[it.type === 'other' ? 'special' : it.type].label + ' ' + it.width + ' × ' + it.height + ' × ' + it.qty + ' ' + it.spec),
+        payload.details ? 'הערות: ' + payload.details : ''].filter(Boolean).join('\n');
+      if (C.whatsapp && !/^9720{0,}0+$/.test(C.whatsapp)) window.open('https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    }
+    btn.disabled = false;
+    form.style.display = 'none';
+    status.textContent = '';
+    const t = $('thanks'); t.classList.add('show'); t.focus({ preventScroll: true });
+  });
+})();
+</script>
+</body>
+</html>

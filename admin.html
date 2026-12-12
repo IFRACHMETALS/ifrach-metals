@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ניהול הצעות מחיר - יפרח מתכות</title>
+<style>
+  :root { --bg:#0d1014; --card:#161a20; --line:#2a3039; --txt:#e9ecf1; --mute:#9aa3b2; --acc:#d98a4e; --ok:#4caf7d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Heebo, system-ui, sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; gap:8px; }
+  h1 { font-size:20px; margin:0; }
+  main { max-width:960px; margin:0 auto; padding:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  label { display:block; font-size:14px; color:var(--mute); margin-bottom:10px; }
+  input, select, textarea { width:100%; margin-top:4px; padding:10px; border-radius:8px; border:1px solid var(--line); background:#0f1319; color:var(--txt); font:inherit; }
+  textarea { min-height:110px; resize:vertical; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  button, .btn { display:inline-block; padding:10px 14px; border-radius:8px; border:0; background:var(--acc); color:#111; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+  button.ghost, .btn.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); }
+  .badge { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; background:#24303d; color:var(--txt); }
+  .badge.new { background:var(--acc); color:#111; }
+  .badge.sent { background:var(--ok); color:#06210f; }
+  .muted { color:var(--mute); font-size:14px; }
+  ul.items { margin:8px 0; padding-inline-start:18px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .hidden { display:none !important; }
+  .msg { font-size:14px; min-height:20px; }
+  .err { color:#ff8a80; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ניהול הצעות מחיר</h1>
+  <button id="logout" class="ghost hidden" type="button">יציאה</button>
+</header>
+<main>
+  <section id="login" class="card">
+    <label>שם משתמש
+      <input id="user" type="text" autocomplete="username">
+    </label>
+    <label>סיסמה
+      <input id="password" type="password" autocomplete="current-password">
+    </label>
+    <button id="loginBtn" type="button">כניסה</button>
+    <p id="loginMsg" class="msg err" role="alert"></p>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="card">
+      <h2 style="font-size:17px;margin-top:0">תעריפים לחישוב הערכה (₪)</h2>
+      <p class="muted">הערכה בלבד: ₪ למ"ר לפרגולה, שער ואחר; ₪ למטר אורך לגדר. ערך 0 = לא מחשב. המחיר הסופי נקבע אצלכם בשדה המחיר של כל בקשה.</p>
+      <div class="row">
+        <label>פרגולה / חיפוי (למ"ר)<input id="r_pergola" type="number" min="0" step="1"></label>
+        <label>שער (למ"ר)<input id="r_gate" type="number" min="0" step="1"></label>
+        <label>גדר (למטר אורך)<input id="r_fence" type="number" min="0" step="1"></label>
+        <label>אחר (למ"ר)<input id="r_other" type="number" min="0" step="1"></label>
+        <label>מינימום לפריט (₪)<input id="r_min_charge" type="number" min="0" step="1"></label>
+      </div>
+      <div class="actions"><button id="saveRates" type="button">שמירת תעריפים</button><span id="ratesMsg" class="msg muted" role="status"></span></div>
+    </section>
+
+    <section>
+      <h2 style="font-size:17px">בקשות (<span id="count">0</span>)</h2>
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const KEY = 'ifrachAdminToken';
+  const $ = id => document.getElementById(id);
+  let token = sessionStorage.getItem(KEY) || '';
+  let state = null;
+
+  function el(tag, props, children) {
+    const n = document.createElement(tag);
+    if (props) Object.entries(props).forEach(([k, v]) => {
+      if (k === 'text') n.textContent = v;
+      else if (k === 'class') n.className = v;
+      else n.setAttribute(k, v);
+    });
+    (children || []).forEach(c => n.appendChild(c));
+    return n;
+  }
+
+  async function api(path, opts) {
+    const res = await fetch(path, Object.assign({ headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } }, opts || {}));
+    if (res.status === 401) { logout('הסיסמה לא נכונה או שפג התוקף.'); throw new Error('401'); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'שגיאה');
+    return data;
+  }
+
+  function logout(msg) {
+    token = '';
+    sessionStorage.removeItem(KEY);
+    $('app').classList.add('hidden');
+    $('logout').classList.add('hidden');
+    $('login').classList.remove('hidden');
+    $('loginMsg').textContent = msg || '';
+  }
+
+  function waLink(phone, text) {
+    const intl = '972' + phone.replace(/^0/, '');
+    return 'https://wa.me/' + intl + '?text=' + encodeURIComponent(text);
+  }
+
+  function itemLine(types, it) {
+    const t = types[it.type];
+    const size = t.unit === 'm' ? (it.width + ' מ\' אורך') : (it.width + ' x ' + it.height + ' מ\'');
+    return t.label + ': ' + size + ' × ' + it.qty;
+  }
+
+  function defaultMessage(q, types, price) {
+    const name = q.customer.name.split(' ')[0];
+    const items = q.items.map(it => itemLine(types, it)).join(', ');
+    return 'שלום ' + name + ', תודה על הפנייה ליפרח מתכות. הצעת המחיר לפי הפרטים שמסרתם (' + items + '): ' +
+      (price ? '₪' + price + ' + מע"מ' : '[מחיר]') + '. לשאלות ולאישור השיבו כאן.';
+  }
+
+  function renderQuote(q) {
+    const types = state.types;
+    const priceInput = el('input', { type: 'number', min: '0', step: '1', value: q.price ?? '', 'aria-label': 'מחיר סופי ₪' });
+    const msgInput = el('textarea', { 'aria-label': 'הודעה ללקוח' });
+    msgInput.value = q.message || defaultMessage(q, types, q.price ?? q.suggested_total);
+    const status = el('span', { class: 'badge ' + q.status, text: { new: 'חדשה', quoted: 'הוכנה הצעה', sent: 'נשלחה', closed: 'סגורה' }[q.status] });
+    const msg = el('p', { class: 'msg muted', role: 'status' });
+
+    const suggestion = q.suggested_total == null
+      ? 'אין הערכה (לא הוגדרו תעריפים לפריטים אלה)'
+      : 'הערכה לפי התעריפים: ₪' + q.suggested_total;
+
+    const save = el('button', { type: 'button', text: 'שמירה' });
+    const sendWa = el('a', { class: 'btn', target: '_blank', rel: 'noopener', text: 'פתיחה בוואטסאפ' });
+    const markSent = el('button', { type: 'button', class: 'ghost', text: 'סמן כנשלחה' });
+
+    function currentPayload() {
+      return { price: priceInput.value, message: msgInput.value };
+    }
+    function refreshLink() {
+      sendWa.href = waLink(q.customer.phone, msgInput.value);
+    }
+    msgInput.addEventListener('input', refreshLink);
+    refreshLink();
+
+    async function persist(extra) {
+      msg.textContent = 'שומר...';
+      try {
+        const r = await api('/admin/api/quotes/' + q.id, { method: 'POST', body: JSON.stringify(Object.assign(currentPayload(), extra || {})) });
+        msg.textContent = 'נשמר.';
+        return r.quote;
+      } catch (e) {
+        msg.textContent = 'השמירה נכשלה: ' + e.message;
+        msg.className = 'msg err';
+        return null;
+      }
+    }
+    save.addEventListener('click', async () => { await persist(); });
+    markSent.addEventListener('click', async () => {
+      const saved = await persist({ status: 'sent' });
+      if (saved) status.textContent = 'נשלחה';
+    });
+    sendWa.addEventListener('click', async () => {
+      // פותחים את הוואטסאפ תמיד. השמירה והסטטוס נשמרים בנפרד (בלחיצה על "סמן כנשלחה").
+      if (!msgInput.value.trim()) { msg.textContent = 'ההודעה ריקה.'; return false; }
+    });
+
+    const phoneLink = el('a', { href: 'tel:' + q.customer.phone, dir: 'ltr', text: q.customer.phone });
+    const head = el('div', { class: 'actions' }, [
+      el('strong', { text: q.customer.name }), status,
+      el('span', { class: 'muted', text: new Date(q.created_at).toLocaleString('he-IL') })
+    ]);
+    const lines = el('ul', { class: 'items' }, q.items.map(it => el('li', { text: itemLine(types, it) + (it.spec ? ' — ' + it.spec : '') })));
+
+    return el('article', { class: 'card', id: 'q_' + q.id }, [
+      head,
+      el('p', { class: 'muted' }, [
+        document.createTextNode('טלפון: '), phoneLink,
+        document.createTextNode(' · אזור: ' + (q.customer.location || '-') + ' · ערוץ מועדף: ' + q.customer.pref + (q.customer.email ? ' · ' + q.customer.email : ''))
+      ]),
+      lines,
+      q.details ? el('p', { text: 'פרטים: ' + q.details }) : el('span'),
+      el('p', { class: 'muted', text: suggestion }),
+      el('div', { class: 'row' }, [
+        el('label', null, [document.createTextNode('מחיר סופי (₪, לא כולל מע"מ)'), priceInput]),
+      ]),
+      el('label', null, [document.createTextNode('הודעה ללקוח (ניתן לערוך)'), msgInput]),
+      el('div', { class: 'actions' }, [save, sendWa, markSent]),
+      msg
+    ]);
+  }
+
+  function renderState() {
+    const r = state.rates;
+    ['pergola', 'gate', 'fence', 'other', 'min_charge'].forEach(k => { $('r_' + k).value = r[k] || 0; });
+    const list = $('list');
+    list.textContent = '';
+    $('count').textContent = state.quotes.length;
+    if (!state.quotes.length) list.appendChild(el('p', { class: 'muted', text: 'אין בקשות עדיין.' }));
+    state.quotes.forEach(q => list.appendChild(renderQuote(q)));
+  }
+
+  async function load() {
+    state = await api('/admin/api/state');
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('logout').classList.remove('hidden');
+    renderState();
+  }
+
+  // הכניסה מחליפה את שם המשתמש והסיסמה באסימון זמני. הסיסמה עצמה לא נשמרת בדפדפן.
+  $('loginBtn').addEventListener('click', async () => {
+    const user = $('user').value.trim();
+    const password = $('password').value;
+    if (!user || !password) { $('loginMsg').textContent = 'נא למלא שם משתמש וסיסמה.'; return; }
+    $('loginBtn').disabled = true;
+    try {
+      const res = await fetch('/admin/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'שגיאה');
+      $('password').value = '';
+      token = data.token;
+      sessionStorage.setItem(KEY, token);
+      $('loginMsg').textContent = '';
+      await load();
+    } catch (e) {
+      sessionStorage.removeItem(KEY);
+      token = '';
+      $('loginMsg').textContent = e.message;
+    } finally {
+      $('loginBtn').disabled = false;
+    }
+  });
+  $('password').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('logout').addEventListener('click', () => logout(''));
+
+  $('saveRates').addEventListener('click', async () => {
+    const body = {};
+    ['pergola', 'gate', 'fence', 'other', 'min_charge'].forEach(k => { body[k] = $('r_' + k).value || 0; });
+    $('ratesMsg').textContent = 'שומר...';
+    try {
+      const r = await api('/admin/api/rates', { method: 'POST', body: JSON.stringify(body) });
+      state.rates = r.rates;
+      $('ratesMsg').textContent = 'התעריפים נשמרו.';
+      renderState();
+    } catch (e) {
+      $('ratesMsg').textContent = 'השמירה נכשלה: ' + e.message;
+    }
+  });
+
+  if (token) load().catch(() => {});
+})();
+</script>
+</body>
+</html>
