@@ -340,14 +340,14 @@
           <legend>פרטי קשר</legend>
           <div class="row2">
             <label>שם מלא <span class="req">*</span><input name="name" required autocomplete="name"></label>
-            <label>טלפון <span class="req">*</span><input name="phone" type="tel" inputmode="tel" required dir="ltr" placeholder="050-1234567"></label>
+            <label><span id="phoneLbl">טלפון <span class="req">*</span></span><input name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="050-1234567"></label>
           </div>
           <div class="row2">
-            <label>אימייל<input name="email" type="email" autocomplete="email" dir="ltr"></label>
+            <label><span id="emailLbl">אימייל</span><input name="email" type="email" autocomplete="email" dir="ltr"></label>
             <label>אזור מגורים<input name="location" autocomplete="address-level2" placeholder="למשל: חיפה"></label>
           </div>
           <label>ערוץ חזרה מועדף
-            <select name="pref"><option>וואטסאפ</option><option>שיחת טלפון</option><option>אימייל</option></select>
+            <select name="pref" id="prefSel"><option>וואטסאפ</option><option>שיחת טלפון</option><option>אימייל</option></select>
           </label>
         </fieldset>
 
@@ -370,7 +370,7 @@
 
       <div class="reveal">
         <div class="preview" aria-label="שרטוט של הבקשה">
-          <svg id="drawing" viewBox="0 0 600 360" role="img" aria-labelledby="drawTitle"><title id="drawTitle">שרטוט הבקשה</title></svg>
+          <div id="drawings"></div>
           <p class="cap" id="drawCap">מלאו מידות בפריט הראשון כדי לראות שרטוט.</p>
         </div>
         <div class="thanks" id="thanks" tabindex="-1" aria-live="polite">
@@ -421,10 +421,10 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const TYPES = {
-    fencegate: { label: 'גדר ושער כניסה', unit: 'm2' },
+    fencegate: { label: 'גדר ושער', unit: 'm2' },
+    fence: { label: 'גדר', unit: 'm2' },
     gate: { label: 'שער', unit: 'm2' },
     pergola: { label: 'פרגולה', unit: 'm2' },
-    fence: { label: 'גדר', unit: 'm2' },
     stairs: { label: 'מדרגות', unit: 'free' },
     railing: { label: 'מעקה', unit: 'free' },
     special: { label: 'עבודה ייחודית', unit: 'free' }
@@ -672,13 +672,13 @@
   function itemFields(type) {
     const o = (name, list, sel = 'opt') => `<label>${name}<select name="${sel}">${list.map(v => `<option>${esc(v)}</option>`).join('')}</select></label>`;
     const GATE_KINDS = ['שער כניסה', 'שער חנייה', 'שער פשפש'];
-    const gateBlock = title => `
+    const gateBlock = (title, withQty) => `
       <p class="sub-h">${title}</p>
       ${o('סוג השער', GATE_KINDS, 'kind')}
       ${numOpt('gwidth', 'רוחב השער (מטר)', 0.5, 15, 0.01, 'למשל 3')}
       ${numOpt('gheight', 'גובה השער (מטר)', 0.5, 5, 0.01, 'למשל 1.8')}
       ${o('דגם השער', GATE_MODELS, 'gmodel')}
-      ${numOpt('gqty', 'מספר שערים', 1, 50, 1, '1')}
+      ${withQty ? numOpt('gqty', 'מספר שערים', 1, 50, 1, '1') : ''}
       ${o('סוג מנעול', LOCKS, 'lock')}
       ${o('סוג ידית', HANDLES, 'handle')}`;
     const numOpt = (name, label, min, max, step, ph) => `<label>${label}<input name="${name}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" placeholder="${ph || ''}"></label>`;
@@ -686,17 +686,22 @@
     if (type === 'pergola') return `
       ${num('width', 'רוחב (מטר)', 0.5, 30, 0.01, 'למשל 4')}
       ${num('length', 'אורך (מטר)', 0.5, 30, 0.01, 'למשל 6')}
+      ${numOpt('pheight', 'גובה הפרגולה (מטר, לא חובה)', 1.5, 6, 0.01, 'ברירת מחדל 2.5')}
       ${o('סוג פרגולה', PERGOLA_TYPES)}
       ${o('קירוי', ROOFS)}
-      <label>תאורה שקועה: כמות פסי LED (מטר)<input name="led" type="number" min="0" max="60" step="0.5" placeholder="0 אם אין"></label>
+      <label>תאורה שקועה: כמות פסי LED<input name="led" type="number" min="0" max="60" step="1" placeholder="0 אם אין"></label>
       ${o('צבע (לא חובה)', ['לא נבחר'].concat(COLORS))}`;
     if (type === 'fencegate') return `
       <p class="sub-h">גדר</p>
       ${numOpt('length', 'אורך הגדר (מטר)', 0.5, 300, 0.01, 'למשל 12')}
       ${numOpt('height', 'גובה הגדר (מטר)', 0.5, 5, 0.01, 'למשל 1.8')}
       ${o('דגם הגדר', GATE_MODELS, 'fmodel')}
-      ${gateBlock('שער')}`;
-    if (type === 'gate') return gateBlock('שער');
+      ${gateBlock('שער', true)}`;
+    if (type === 'gate') return gateBlock('שער', true);
+    if (type === 'fence') return `
+      ${num('length', 'אורך הגדר (מטר)', 0.5, 300, 0.01, 'למשל 12')}
+      ${num('height', 'גובה הגדר (מטר)', 0.5, 5, 0.01, 'למשל 1.8')}
+      ${o('דגם הגדר', GATE_MODELS, 'fmodel')}`;
     return `<label>תיאור הפריט<textarea name="free" required placeholder="ספרו מה צריך: מדרגות, מעקה או עבודה ייחודית"></textarea></label>`;
   }
 
@@ -708,7 +713,7 @@
     row.innerHTML = `
       <div class="head">
         <label style="flex:1">סוג מוצר
-          <select name="type">${Object.entries(TYPES).filter(([k]) => k !== 'fence').map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('')}</select>
+          <select name="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('')}</select>
         </label>
         <button type="button" class="rm">הסרה</button>
       </div>
@@ -721,6 +726,10 @@
     box.appendChild(row);
     render();
   }
+
+  // מיקומי השערים בגדר, לכל שורה בטופס (מטרים מתחילת הגדר). נשמרים גם אחרי שינוי בטופס.
+  const gatePos = new WeakMap(); // שורה -> מיקומי שערים (מטרים מתחילת הגדר), מתעדכן בשרטוט
+  const dragPos = new WeakMap(); // שורה -> מיקומים שהלקוח גרר לאחרונה
 
   function readItems() {
     return Array.from($('items').children).map(row => {
@@ -740,6 +749,8 @@
         kind: val('kind'), fmodel: val('fmodel'), gmodel: val('gmodel'), lock: val('lock'), handle: val('handle'),
         led: Number(val('led')) || 0,
         opts,
+        pheight: Number(val('pheight')) || 2.5,
+        gates: gatePos.get(row) ? gatePos.get(row).slice() : [],
         free: val('free').trim()
       };
       return spec;
@@ -750,7 +761,7 @@
   function toServerItem(it) {
     const serverType = ['pergola', 'gate', 'fence'].includes(it.type) ? it.type : 'other';
     const parts = [];
-    if (it.type === 'pergola') parts.push('סוג: ' + it.opts[0], 'קירוי: ' + it.opts[1], 'LED: ' + it.led + ' מטר', 'צבע: ' + (it.opts[2] || '-'));
+    if (it.type === 'pergola') parts.push('סוג: ' + it.opts[0], 'קירוי: ' + it.opts[1], 'LED: ' + it.led + ' פסים', 'צבע: ' + (it.opts[2] || '-'), 'גובה: ' + it.pheight + ' מטר');
     if (it.type === 'gate' || it.type === 'fence') parts.push('דגם: ' + it.opts[0], 'מנעול: ' + it.opts[1], 'ידית: ' + it.opts[2]);
     if (it.free) parts.push('תיאור: ' + it.free);
     return {
@@ -767,40 +778,184 @@
     const out = [];
     const free = it.free ? ' | תיאור: ' + it.free : '';
     if (it.type === 'fencegate') out.push({ type: 'fence', width: it.length, height: it.height, qty: 1, spec: 'דגם הגדר: ' + (it.fmodel || '-') + free });
-    out.push({ type: 'gate', width: it.gwidth, height: it.gheight, qty: it.gqty, spec: 'סוג: ' + (it.kind || '-') + ' | דגם: ' + (it.gmodel || '-') + ' | מנעול: ' + (it.lock || '-') + ' | ידית: ' + (it.handle || '-') + (it.type === 'gate' ? free : '') });
+    out.push({ type: 'gate', width: it.gwidth, height: it.gheight, qty: it.gqty, spec: 'סוג: ' + (it.kind || '-') + ' | דגם: ' + (it.gmodel || '-') + ' | מנעול: ' + (it.lock || '-') + ' | ידית: ' + (it.handle || '-') + (it.type === 'gate' ? free : '') + (it.gates && it.gates.length ? ' | מיקומי שערים: ' + it.gates.map(x => x.toFixed(2) + ' מ׳ מתחילת הגדר').join(', ') : '') });
     return out;
   }
 
-  // ---------- שרטוט פשוט ----------
+  // ---------- סקיצות: סקיצה נפרדת לכל פריט, מתחת זו לזו ----------
+  const COS30 = Math.cos(Math.PI / 6);
+  const n2 = v => (Math.round(v * 100) / 100).toString();
+  const ln = (a, b, attrs) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" ${attrs}/>`;
+  const txt = (x, y, t, size = 14) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="#F2F4F7" font-size="${size}" text-anchor="middle" font-family="Heebo, sans-serif" paint-order="stroke" stroke="#0B0D10" stroke-width="4" stroke-linejoin="round">${esc(t)}</text>`;
+
+  // פרגולה בהטלה איזומטרית: ציר X יורד ימינה, ציר Y יורד שמאלה, וגובה עולה למעלה
+  function pergolaHtml(W, L, H) {
+    const P = (x, y, z) => [(x - y) * COS30, (x + y) * 0.5 - z];
+    const d = 0.6; // מרחק קווי המידה מהפרגולה, במטרים
+    const plan = [[0, 0], [W, 0], [W, L], [0, L]];
+    const dimPts = [P(0, -d, 0), P(W, -d, 0), P(W + d, 0, 0), P(W + d, L, 0), P(W + d, L + d, H)];
+    const pts = plan.flatMap(([x, y]) => [P(x, y, 0), P(x, y, H)]).concat(dimPts);
+    const minX = Math.min(...pts.map(p => p[0])), maxX = Math.max(...pts.map(p => p[0]));
+    const minY = Math.min(...pts.map(p => p[1])), maxY = Math.max(...pts.map(p => p[1]));
+    const s = Math.min(400 / ((maxX - minX) || 1), 200 / ((maxY - minY) || 1));
+    const ox = 300 - ((minX + maxX) / 2) * s, oy = 150 - ((minY + maxY) / 2) * s;
+    const S = (x, y, z) => { const p = P(x, y, z); return [ox + p[0] * s, oy + p[1] * s]; };
+    const poly = (z, fill, stroke, sw) => `<polygon points="${plan.map(([x, y]) => S(x, y, z).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    const out = [];
+    out.push(poly(0, 'rgba(255,255,255,.03)', '#98A2B3', 1.2));
+    out.push(poly(H, 'rgba(59,110,165,.22)', '#3B6EA5', 2));
+    const n = Math.max(3, Math.round(L / 0.4));
+    for (let k = 1; k < n; k++) { const y = L * k / n; out.push(ln(S(0, y, H), S(W, y, H), 'stroke="rgba(242,244,247,.5)" stroke-width="1.3"')); }
+    plan.forEach(([x, y]) => out.push(ln(S(x, y, 0), S(x, y, H), 'stroke="#F2F4F7" stroke-width="3.5" stroke-linecap="round"')));
+    const dimLine = (a, b, label, lx, ly) => {
+      out.push(ln(a, b, 'stroke="#98A2B3" stroke-width="1.2"'));
+      out.push(`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="2.5" fill="#98A2B3"/><circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="2.5" fill="#98A2B3"/>`);
+      out.push(txt(lx, ly, label));
+    };
+    const wA = S(0, -d, 0), wB = S(W, -d, 0);
+    dimLine(wA, wB, `רוחב ${n2(W)} מ׳`, (wA[0] + wB[0]) / 2, (wA[1] + wB[1]) / 2 + 22);
+    const lA = S(W + d, 0, 0), lB = S(W + d, L, 0);
+    dimLine(lA, lB, `אורך ${n2(L)} מ׳`, (lA[0] + lB[0]) / 2 + 30, (lA[1] + lB[1]) / 2 + 4);
+    const hA = S(W + d, L + d, 0), hB = S(W + d, L + d, H);
+    dimLine(hA, hB, `גובה ${n2(H)} מ׳`, (hA[0] + hB[0]) / 2 + 40, (hA[1] + hB[1]) / 2);
+    return out.join('');
+  }
+
+  // חזית של גדר (עמודים וסריגה), או של שער (מסגרת וידית)
+  function elevationHtml(L, H, kind, gates = []) {
+    const s = Math.min(400 / L, 190 / H);
+    const W = L * s, Hh = H * s, x0 = (600 - W) / 2, yBottom = 260, yTop = yBottom - Hh;
+    const out = [];
+    out.push(ln([x0 - 20, yBottom], [x0 + W + 20, yBottom], 'stroke="#98A2B3"'));
+    out.push(`<rect x="${x0.toFixed(1)}" y="${yTop.toFixed(1)}" width="${W.toFixed(1)}" height="${Hh.toFixed(1)}" fill="rgba(59,110,165,.10)" stroke="#3B6EA5" stroke-width="2"/>`);
+    if (kind === 'fence') {
+      const step = Math.max(0.12, L / 120);
+      for (let x = step; x < L - 1e-9; x += step) out.push(ln([x0 + x * s, yTop], [x0 + x * s, yBottom], 'stroke="rgba(242,244,247,.14)"'));
+      const posts = [];
+      for (let x = 0; x <= L + 1e-9; x += 2) posts.push(x);
+      if (posts[posts.length - 1] < L - 0.01) posts.push(L);
+      posts.forEach(x => out.push(`<rect x="${(x0 + x * s - 3).toFixed(1)}" y="${yTop.toFixed(1)}" width="6" height="${Hh.toFixed(1)}" fill="#F2F4F7" opacity=".85"/>`));
+    } else {
+      const m = Math.min(W, Hh) * 0.06;
+      out.push(`<rect x="${(x0 + m).toFixed(1)}" y="${(yTop + m).toFixed(1)}" width="${(W - 2 * m).toFixed(1)}" height="${(Hh - 2 * m).toFixed(1)}" fill="none" stroke="rgba(242,244,247,.35)" stroke-width="1.5"/>`);
+      out.push(`<circle cx="${(x0 + W * 0.9).toFixed(1)}" cy="${(yTop + Hh / 2).toFixed(1)}" r="5" fill="#F2F4F7"/>`);
+    }
+    // שערים מונחים על הגדר, מחולקים שווה בשווה לאורכה
+    gates.forEach((g, i) => {
+      const gw = Math.min(g.w, L * 0.9), gh = Math.min(g.h, H) * s;
+      const cx = g.pos;
+      const gx = x0 + (cx - gw / 2) * s, gy = yBottom - gh, gwp = gw * s;
+      const gid = g.gid;
+      out.push(`<g data-gid="${gid}" style="cursor:ew-resize" class="gate-drag"><rect x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" width="${gwp.toFixed(1)}" height="${gh.toFixed(1)}" fill="rgba(59,110,165,.75)" stroke="#5B8FC7" stroke-width="2"/><circle cx="${(gx + gwp * 0.85).toFixed(1)}" cy="${(gy + gh / 2).toFixed(1)}" r="4" fill="#F2F4F7"/>${gwp > 60 ? txt(gx + gwp / 2, gy + 16, `שער ${n2(gw)} מ׳`) : ''}</g>`);
+    });
+    out.push(ln([x0, yTop - 22], [x0 + W, yTop - 22], 'stroke="#98A2B3"'));
+    out.push(txt(x0 + W / 2, yTop - 30, `אורך ${n2(L)} מ׳`));
+    out.push(ln([x0 + W + 22, yTop], [x0 + W + 22, yBottom], 'stroke="#98A2B3"'));
+    out.push(txt(x0 + W + 34, yTop + Hh / 2, `גובה ${n2(H)} מ׳`));
+    return out.join('');
+  }
+
+  let gateRefs = [];
   function drawPreview() {
-    const svg = $('drawing');
-    const items = readItems();
-    const first = items.find(it => (it.type === 'pergola' && it.width && it.length) || (it.type === 'fencegate' && it.length) || (it.type === 'gate' && it.gwidth));
-    if (!first) {
-      svg.innerHTML = `<title id="drawTitle">שרטוט הבקשה</title><rect x="20" y="20" width="560" height="320" fill="none" stroke="rgba(255,255,255,.12)" stroke-dasharray="6 6"/>`;
-      $('drawCap').textContent = 'מלאו מידות בפריט הראשון כדי לראות שרטוט.';
+    const box = $('drawings');
+    const rows = Array.from($('items').children);
+    const groups = [];
+    let fence = null; // הסקיצה הפתוחה האחרונה של גדר: שערים שנוספים מתווספים אליה
+    gateRefs = [];
+    const gateList = (row, it) => {
+      const n = Math.max(1, Math.round(it.gqty || 1));
+      return it.gwidth ? Array.from({ length: n }, (_, k) => ({ w: it.gwidth, h: it.gheight || 1.8, row, k })) : [];
+    };
+    readItems().forEach((it, idx) => {
+      const row = rows[idx];
+      if (it.type === 'fencegate' && it.length) {
+        fence = { label: 'גדר ושער', L: it.length, H: it.height || 1.8, gates: gateList(row, it) };
+        groups.push(fence);
+      } else if (it.type === 'fencegate' && it.gwidth) {
+        groups.push({ label: 'שער', html: elevationHtml(it.gwidth, it.gheight || 1.8, 'gate') });
+      } else if (it.type === 'fence' && it.length) {
+        fence = { label: 'גדר', L: it.length, H: it.height || 1.8, gates: [] };
+        groups.push(fence);
+      } else if (it.type === 'gate' && it.gwidth) {
+        if (fence) fence.gates.push(...gateList(row, it));
+        else groups.push({ label: 'שער', html: elevationHtml(it.gwidth, it.gheight || 1.8, 'gate') });
+      } else if (it.type === 'pergola' && it.width && it.length) {
+        groups.push({ label: 'פרגולה', html: pergolaHtml(it.width, it.length, it.pheight || 2.5) });
+      }
+    });
+    // מיקום כל שער על הגדר: מה שנגרר, או חלוקה שווה כברירת מחדל
+    groups.forEach(g => {
+      if (!g.gates) return;
+      const n = g.gates.length;
+      g.gates.forEach((gt, j) => {
+        const saved = dragPos.get(gt.row);
+        const gw = Math.min(gt.w, g.L * 0.9);
+        let pos = saved && saved[gt.k] !== undefined ? saved[gt.k] : g.L * (j + 1) / (n + 1);
+        pos = Math.min(Math.max(pos, gw / 2), g.L - gw / 2);
+        gt.pos = pos;
+        gt.gid = gateRefs.length;
+        gateRefs.push({ row: gt.row, k: gt.k, L: g.L, H: g.H, gw, pos });
+        const arr = (gatePos.get(gt.row) || []).slice(); arr[gt.k] = pos; gatePos.set(gt.row, arr);
+      });
+    });
+    const sketches = groups.map(g => ({ label: g.label, html: g.html || elevationHtml(g.L, g.H, 'fence', g.gates) }));
+    if (!sketches.length) {
+      box.innerHTML = `<svg viewBox="0 0 600 120" role="img" aria-label="שרטוט הבקשה"><rect x="20" y="20" width="560" height="80" fill="none" stroke="rgba(255,255,255,.12)" stroke-dasharray="6 6"/>${txt(300, 70, 'מלאו מידות כדי לראות שרטוט')}</svg>`;
+      $('drawCap').textContent = 'מלאו מידות בפריט כדי לראות שרטוט.';
       return;
     }
-    const isLinear = first.type === 'fencegate';
-    const w = first.type === 'pergola' ? first.width : (isLinear ? first.length : first.gwidth);
-    const h = first.type === 'pergola' ? first.length : (isLinear ? first.height : first.gheight);
-    const pxW = 420, pxH = isLinear ? 90 : Math.min(260, Math.max(90, (h || w) / Math.max(w, 1) * pxW));
-    const x0 = (600 - pxW) / 2, y0 = (360 - pxH) / 2 + 10;
-    const lines = [];
-    lines.push(`<rect x="${x0}" y="${y0}" width="${pxW}" height="${pxH}" fill="rgba(59,110,165,.12)" stroke="#3B6EA5" stroke-width="2"/>`);
-    for (let i = 1; i < 6; i++) lines.push(`<line x1="${x0 + pxW * i / 6}" y1="${y0}" x2="${x0 + pxW * i / 6}" y2="${y0 + pxH}" stroke="rgba(242,244,247,.18)"/>`);
-    lines.push(`<line x1="${x0}" y1="${y0 + pxH + 26}" x2="${x0 + pxW}" y2="${y0 + pxH + 26}" stroke="#98A2B3"/>`);
-    lines.push(`<text x="${x0 + pxW / 2}" y="${y0 + pxH + 46}" fill="#F2F4F7" font-size="15" text-anchor="middle" font-family="Heebo, sans-serif">${w || 0} מ׳</text>`);
-    if (!isLinear && h) {
-      lines.push(`<line x1="${x0 - 24}" y1="${y0}" x2="${x0 - 24}" y2="${y0 + pxH}" stroke="#98A2B3"/>`);
-      lines.push(`<text x="${x0 - 30}" y="${y0 + pxH / 2}" fill="#F2F4F7" font-size="15" text-anchor="end" transform="rotate(-90 ${x0 - 30} ${y0 + pxH / 2})" font-family="Heebo, sans-serif">${h} מ׳</text>`);
+    box.innerHTML = sketches.map(k => `<svg viewBox="0 0 600 300" role="img" aria-label="${esc(k.label)}" style="width:100%;height:auto;display:block;margin:0 0 10px">${txt(300, 18, k.label)}${k.html}</svg>`).join('');
+    const cap = $('drawCap');
+    if (!sketches.length) {
+      box.innerHTML = `<svg viewBox="0 0 600 120" role="img" aria-label="שרטוט הבקשה"><rect x="20" y="20" width="560" height="80" fill="none" stroke="rgba(255,255,255,.12)" stroke-dasharray="6 6"/>${txt(300, 70, 'מלאו מידות כדי לראות שרטוט')}</svg>`;
+      cap.textContent = 'מלאו מידות בפריט כדי לראות שרטוט.';
+      return;
     }
-    const label = TYPES[first.type].label + (first.opts[0] ? ' · ' + first.opts[0] : '');
-    lines.push(`<text x="300" y="40" fill="#98A2B3" font-size="14" text-anchor="middle" font-family="Heebo, sans-serif">${esc(label)}</text>`);
-    svg.innerHTML = `<title id="drawTitle">שרטוט הבקשה</title>` + lines.join('');
-    $('drawCap').textContent = 'שרטוט סכמטי לפי המידות שהזנתם. הפרטים המדויקים נבדקים אצלנו לפני ההצעה.';
+    box.innerHTML = sketches.map(k => `<svg viewBox="0 0 600 300" role="img" aria-label="${esc(k.label)}" style="width:100%;height:auto;display:block;margin:0 0 10px">${txt(300, 18, k.label)}${k.html}</svg>`).join('');
+    cap.textContent = 'סקיצה נפרדת לכל פריט לפי המידות שהזנתם. המידות הסופיות נבדקות אצלנו לפני ההצעה.';
   }
   function bindPreview() { drawPreview(); }
+
+  // גרירת שער אופקית על חזית הגדר (האזנה אחת על תיבת השרטוטים)
+  $('drawings').addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('.gate-drag');
+    if (!el) return;
+    e.preventDefault();
+    const ref = gateRefs[+el.dataset.gid];
+    if (!ref) return;
+    const svg = el.ownerSVGElement;
+    const move = ev => {
+      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      const v = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const sc = Math.min(400 / ref.L, 190 / ref.H);
+      const x0 = (600 - ref.L * sc) / 2;
+      let m = (v.x - x0) / sc;
+      m = Math.min(Math.max(m, ref.gw / 2), ref.L - ref.gw / 2);
+      ref.pos = m;
+      const saved = (dragPos.get(ref.row) || []).slice(); saved[ref.k] = m; dragPos.set(ref.row, saved);
+      const arr = (gatePos.get(ref.row) || []).slice(); arr[ref.k] = m; gatePos.set(ref.row, arr);
+      const gx = x0 + (m - ref.gw / 2) * sc;
+      const r = el.querySelector('rect'); if (r) r.setAttribute('x', gx.toFixed(1));
+      const c = el.querySelector('circle'); if (c) c.setAttribute('cx', (gx + ref.gw * sc * 0.85).toFixed(1));
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      drawPreview();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+
+  // סימון שדה חובה לפי הערוץ המועדף: וואטסאפ/שיחה -> טלפון, אימייל -> אימייל
+  function markRequired() {
+    const byEmail = $('prefSel').value === 'אימייל';
+    $('phoneLbl').innerHTML = byEmail ? 'טלפון' : 'טלפון <span class="req">*</span>';
+    $('emailLbl').innerHTML = byEmail ? 'אימייל <span class="req">*</span>' : 'אימייל';
+  }
+  $('prefSel').addEventListener('change', markRequired);
+  markRequired();
+
   $('items').addEventListener('input', drawPreview);
   $('items').addEventListener('change', drawPreview);
 
@@ -808,12 +963,15 @@
   addItem();
 
   // לחיצה על "לפרטי ..." או על הבקשה החופשית מחליפה את סוג המוצר בטופס לקטגוריה שנלחצה
+  // לחיצה על קטגוריה מוסיפה פריט. לא מוחקת פריטים שכבר מולאו.
   function pickType(t) {
+    const type = t;
     const box = $('items');
-    box.replaceChildren();
-    addItem();
-    const sel = box.querySelector('select[name="type"]');
-    if (sel) { sel.value = t; sel.dispatchEvent(new Event('change')); }
+    const filled = Array.from(box.querySelectorAll('input,textarea')).some(i => i.value && i.value.trim());
+    if (!box.children.length || filled) addItem();
+    const sel = box.lastElementChild.querySelector('select[name="type"]');
+    sel.value = type;
+    sel.dispatchEvent(new Event('change'));
     drawPreview();
   }
   document.querySelectorAll('[data-pick]').forEach(a => {
@@ -835,16 +993,26 @@
     const form = e.currentTarget;
     const status = $('status');
     if (!form.reportValidity()) { status.textContent = 'יש להשלים את השדות המסומנים.'; return; }
+    const byEmail = form.elements.pref.value === 'אימייל';
     const phone = (form.elements.phone.value || '').replace(/[\s\-()]/g, '');
     const phoneOk = /^0(5\d{8}|7[2-9]\d{7}|[23489]\d{7})$/.test(phone.replace(/^\+972/, '0').replace(/^972/, '0'));
-    if (!phoneOk) { status.textContent = 'נא להזין מספר טלפון ישראלי תקין.'; form.elements.phone.focus(); return; }
+    const emailVal = (form.elements.email.value || '').trim();
+    // ערוץ מועדף: וואטסאפ / שיחה -> טלפון חובה. אימייל -> אימייל חובה
+    if (byEmail && !emailVal) { status.textContent = 'בחרתם אימייל כערוץ מועדף, לכן יש למלא אימייל.'; form.elements.email.focus(); return; }
+    if (!byEmail && !phone) { status.textContent = 'בחרתם וואטסאפ או שיחה כערוץ מועדף, לכן יש למלא טלפון.'; form.elements.phone.focus(); return; }
+    if (phone && !phoneOk) { status.textContent = 'נא להזין מספר טלפון ישראלי תקין.'; form.elements.phone.focus(); return; }
 
     const raw = readItems();
     const badGate = raw.find(it => (it.type === 'fencegate' && (!it.length || !it.gwidth)) || (it.type === 'gate' && !it.gwidth));
+    if (raw.some(it => it.type === 'fence' && (!it.length || !it.height))) { status.textContent = 'בגדר יש למלא אורך וגובה.'; return; }
     if (badGate) { status.textContent = 'בגדר ושער יש למלא אורך גדר ורוחב שער. בשער נוסף יש למלא רוחב שער.'; return; }
 
     const d = new FormData(form);
-    const items = raw.flatMap(it => (it.type === 'gate' || it.type === 'fencegate') ? gateToServer(it) : [toServerItem(it)]);
+    const items = raw.flatMap(it => {
+      if (it.type === 'gate' || it.type === 'fencegate') return gateToServer(it);
+      if (it.type === 'fence') return [{ type: 'fence', width: it.length, height: it.height, qty: 1, spec: 'דגם הגדר: ' + (it.fmodel || '-') + (it.free ? ' | תיאור: ' + it.free : '') }];
+      return [toServerItem(it)];
+    });
     const when = [d.get('day'), d.get('slot')].filter(Boolean).join(' · ');
     const payload = {
       name: (d.get('name') || '').trim(),
