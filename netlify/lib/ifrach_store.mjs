@@ -12,7 +12,7 @@ const T_RATES = 'תעריפים';
 const T_ATTEMPTS = 'ניסיונות כניסה';
 
 function sb(route, init = {}) {
-  if (!SB_URL || !SB_KEY) throw new Error('SUPABASE_URL ו-SUPABASE_SERVICE_KEY לא מוגדרים ב-Netlify');
+  if (!SB_URL || !SB_KEY) throw new Error('חסר במשתני הסביבה: ' + [!SB_URL && 'SUPABASE_URL', !SB_KEY && 'SUPABASE_SERVICE_KEY'].filter(Boolean).join(', ') + ' (ב-Netlify)');
   return fetch(SB_URL + '/rest/v1/' + route, {
     ...init,
     headers: {
