@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>ניהול הצעות מחיר - יפרח מתכות</title>
+<title>ניהול - יפרח מתכות</title>
 <style>
-  :root { --bg:#0d1014; --card:#161a20; --line:#2a3039; --txt:#e9ecf1; --mute:#9aa3b2; --acc:#d98a4e; --ok:#4caf7d; }
+  :root { --bg:#0d1014; --card:#161a20; --line:#2a3039; --txt:#e9ecf1; --mute:#9aa3b2; --acc:#d98a4e; --ok:#4caf7d; --blue:#3B6EA5; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: Heebo, system-ui, sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; }
   header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; gap:8px; }
   h1 { font-size:20px; margin:0; }
+  h2 { font-size:17px; margin:0 0 8px; }
   main { max-width:960px; margin:0 auto; padding:20px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
   label { display:block; font-size:14px; color:var(--mute); margin-bottom:10px; }
@@ -24,15 +25,28 @@
   .badge.sent { background:var(--ok); color:#06210f; }
   .muted { color:var(--mute); font-size:14px; }
   ul.items { margin:8px 0; padding-inline-start:18px; }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
   .hidden { display:none !important; }
   .msg { font-size:14px; min-height:20px; }
   .err { color:#ff8a80; }
+
+  /* תפריט הריבועים: בולטים בעת מעבר עכבר */
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:8px; }
+  .tile { display:flex; flex-direction:column; gap:8px; text-align:right; padding:22px; background:var(--card); color:var(--txt);
+          border:1px solid var(--line); border-radius:14px; cursor:pointer; font:inherit;
+          transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .tile:hover, .tile:focus-visible { transform: translateY(-5px); border-color: var(--acc); box-shadow: 0 14px 30px rgba(0,0,0,.45); outline: none; }
+  .tile .ico { width:44px; height:44px; border-radius:12px; background:rgba(217,138,78,.15); display:flex; align-items:center; justify-content:center; color:var(--acc); font-size:22px; font-weight:700; }
+  .tile b { font-size:18px; }
+  .tile small { color:var(--mute); font-size:14px; }
+  .tile.disabled { opacity:.55; cursor:default; }
+  .tile.disabled:hover { transform:none; border-color:var(--line); box-shadow:none; }
+  .back { margin-bottom:12px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>ניהול הצעות מחיר</h1>
+  <h1>ניהול יפרח מתכות</h1>
   <button id="logout" class="ghost hidden" type="button">יציאה</button>
 </header>
 <main>
@@ -48,22 +62,88 @@
   </section>
 
   <div id="app" class="hidden">
-    <section class="card">
-      <h2 style="font-size:17px;margin-top:0">תעריפים לחישוב הערכה (₪)</h2>
-      <p class="muted">הערכה בלבד: ₪ למ"ר לפרגולה, שער ואחר; ₪ למטר אורך לגדר. ערך 0 = לא מחשב. המחיר הסופי נקבע אצלכם בשדה המחיר של כל בקשה.</p>
-      <div class="row">
-        <label>פרגולה / חיפוי (למ"ר)<input id="r_pergola" type="number" min="0" step="1"></label>
-        <label>שער (למ"ר)<input id="r_gate" type="number" min="0" step="1"></label>
-        <label>גדר (למטר אורך)<input id="r_fence" type="number" min="0" step="1"></label>
-        <label>אחר (למ"ר)<input id="r_other" type="number" min="0" step="1"></label>
-        <label>מינימום לפריט (₪)<input id="r_min_charge" type="number" min="0" step="1"></label>
+    <!-- תפריט ראשי -->
+    <section id="pane-home">
+      <div class="tiles">
+        <button class="tile" type="button" data-go="quotes">
+          <span class="ico">📋</span>
+          <b>הצעות מחיר</b>
+          <small>בקשות שהגיעו מהאתר, תמחור ושליחה ללקוח</small>
+        </button>
+        <button class="tile" type="button" data-go="rates">
+          <span class="ico">₪</span>
+          <b>תמחור</b>
+          <small>תעריפים לחישוב הערכה אוטומטית</small>
+        </button>
+        <button class="tile" type="button" data-go="site">
+          <span class="ico">✎</span>
+          <b>עריכת האתר</b>
+          <small>טקסטים, תמונות ופרטי קשר באתר הראשי</small>
+        </button>
       </div>
-      <div class="actions"><button id="saveRates" type="button">שמירת תעריפים</button><span id="ratesMsg" class="msg muted" role="status"></span></div>
     </section>
 
-    <section>
-      <h2 style="font-size:17px">בקשות (<span id="count">0</span>)</h2>
+    <!-- הצעות מחיר -->
+    <section id="pane-quotes" class="hidden">
+      <button class="ghost back" type="button" data-go="home">← חזרה לתפריט</button>
+      <h2>הצעות מחיר (<span id="count">0</span>)</h2>
       <div id="list"></div>
+    </section>
+
+    <!-- תמחור -->
+    <section id="pane-rates" class="hidden">
+      <button class="ghost back" type="button" data-go="home">← חזרה לתפריט</button>
+      <section class="card">
+        <h2>תעריפים לחישוב הערכה (₪)</h2>
+        <p class="muted">הערכה בלבד: ₪ למ"ר לפרגולה, שער ואחר; ₪ למטר אורך לגדר. ערך 0 = לא מחשב. המחיר הסופי נקבע אצלכם בשדה המחיר של כל בקשה.</p>
+        <div class="row">
+          <label>פרגולה / חיפוי (למ"ר)<input id="r_pergola" type="number" min="0" step="1"></label>
+          <label>שער (למ"ר)<input id="r_gate" type="number" min="0" step="1"></label>
+          <label>גדר (למטר אורך)<input id="r_fence" type="number" min="0" step="1"></label>
+          <label>אחר (למ"ר)<input id="r_other" type="number" min="0" step="1"></label>
+          <label>מינימום לפריט (₪)<input id="r_min_charge" type="number" min="0" step="1"></label>
+        </div>
+        <div class="actions"><button id="saveRates" type="button">שמירת תעריפים</button><span id="ratesMsg" class="msg muted" role="status"></span></div>
+      </section>
+    </section>
+
+    <!-- עריכת האתר: השלב הבא -->
+    <section id="pane-site" class="hidden">
+      <button class="ghost back" type="button" data-go="home">← חזרה לתפריט</button>
+      <section class="card">
+        <h2>טקסטים בדף הבית</h2>
+        <p class="muted">שדה ריק = נשאר הטקסט המקורי באתר. בכותרת הראשית כל שורה נפרדת בשורה חדשה.</p>
+        <label>כותרת ראשית (שורה בכל שורה)<textarea id="c_hero_h1" rows="3"></textarea></label>
+        <label>תת-כותרת<textarea id="c_hero_sub" rows="2"></textarea></label>
+        <div class="actions"><button id="saveText" type="button">שמירת טקסטים</button><span id="textMsg" class="msg muted" role="status"></span></div>
+      </section>
+
+      <section class="card">
+        <h2>טקסטים בשכבות המוצרים</h2>
+        <div class="row">
+          <label>פרגולות: כותרת<input id="c_pergola_h2" type="text"></label>
+          <label>פרגולות: תיאור<textarea id="c_pergola_body" rows="3"></textarea></label>
+          <label>שערים וגדרות: כותרת<input id="c_gate_h2" type="text"></label>
+          <label>שערים וגדרות: תיאור<textarea id="c_gate_body" rows="3"></textarea></label>
+          <label>מדרגות ומעקות: כותרת<input id="c_stairs_h2" type="text"></label>
+          <label>מדרגות ומעקות: תיאור<textarea id="c_stairs_body" rows="3"></textarea></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>פרטי קשר בתחתית האתר</h2>
+        <div class="row">
+          <label>טלפון (יופיע באתר רק אם מולא)<input id="c_contact_phone" type="tel" dir="ltr"></label>
+          <label>אימייל<input id="c_contact_email" type="email" dir="ltr"></label>
+        </div>
+        <div class="actions"><button id="saveContact" type="button">שמירת פרטי קשר</button></div>
+      </section>
+
+      <section class="card">
+        <h2>תמונות באתר</h2>
+        <p class="muted">התמונה מוקטנת אוטומטית לפני ההעלאה. מקסימום 5MB. התמונה החדשה מופיעה באתר אחרי רענון הדף.</p>
+        <div id="imgs" class="row"></div>
+      </section>
     </section>
   </div>
 </main>
@@ -94,6 +174,24 @@
     if (!res.ok) throw new Error(data.error || 'שגיאה');
     return data;
   }
+
+  // ניווט בין המסכים. המסך הנוכחי נשמר בכתובת (#quotes וכו') כדי שחזרה תעבוד
+  function show(name) {
+    const panes = ['home', 'quotes', 'rates', 'site'];
+    if (!panes.includes(name)) name = 'home';
+    panes.forEach(p => $('pane-' + p).classList.toggle('hidden', p !== name));
+    if (location.hash !== (name === 'home' ? '' : '#' + name)) {
+      history.replaceState(null, '', name === 'home' ? location.pathname : '#' + name);
+    }
+    window.scrollTo(0, 0);
+    if (name === 'site' && token) loadSiteEditor().catch(() => {});
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    show(b.dataset.go);
+  });
+  window.addEventListener('hashchange', () => { if (token) show(location.hash.slice(1) || 'home'); });
 
   function logout(msg) {
     token = '';
@@ -210,6 +308,7 @@
     $('app').classList.remove('hidden');
     $('logout').classList.remove('hidden');
     renderState();
+    show(location.hash.slice(1) || 'home');
   }
 
   // הכניסה מחליפה את שם המשתמש והסיסמה באסימון זמני. הסיסמה עצמה לא נשמרת בדפדפן.
@@ -255,6 +354,103 @@
       $('ratesMsg').textContent = 'השמירה נכשלה: ' + e.message;
     }
   });
+
+  // ---- עריכת האתר ----
+  const TEXT_KEYS = ['hero_h1', 'hero_sub', 'pergola_h2', 'pergola_body', 'gate_h2', 'gate_body', 'stairs_h2', 'stairs_body', 'contact_phone', 'contact_email'];
+  const IMG_SLOTS = [['hero', 'רקע הדף הראשי'], ['pergola', 'פרגולות'], ['fence', 'שערים וגדרות'], ['stairs', 'מדרגות ומעקות']];
+
+  function buildImageCards() {
+    const box = $('imgs');
+    if (box.childElementCount) return;
+    IMG_SLOTS.forEach(([slot, label]) => {
+      const preview = el('img', { id: 'prev_' + slot, alt: label, class: 'hidden', style: 'width:100%;border-radius:8px;max-height:140px;object-fit:cover' });
+      const file = el('input', { id: 'f_' + slot, type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+      const btn = el('button', { type: 'button', class: 'ghost', 'data-upload': slot, text: 'העלאה והחלפה' });
+      const msgEl = el('p', { id: 'imgMsg_' + slot, class: 'msg muted', role: 'status' });
+      box.appendChild(el('div', { class: 'card', style: 'margin:0' }, [el('strong', { text: label }), preview, file, el('div', { class: 'actions' }, [btn]), msgEl]));
+    });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-upload]');
+      if (b) uploadSlot(b.dataset.upload);
+    });
+  }
+
+  async function loadSiteEditor() {
+    const data = await api('/admin/api/content');
+    state.content = data.values || {};
+    TEXT_KEYS.forEach(k => { $('c_' + k).value = state.content[k] || ''; });
+    buildImageCards();
+    IMG_SLOTS.forEach(([slot]) => {
+      const u = state.content['img_' + slot];
+      const p = $('prev_' + slot);
+      p.src = u || '';
+      p.classList.toggle('hidden', !u);
+    });
+  }
+
+  async function saveFields(keys, msgId, btnId) {
+    const body = {};
+    keys.forEach(k => { body[k] = $('c_' + k).value; });
+    $(msgId).textContent = 'שומר...';
+    try {
+      const r = await api('/admin/api/content', { method: 'POST', body: JSON.stringify(body) });
+      state.content = r.values || state.content;
+      $(msgId).textContent = 'נשמר. לראות באתר: רעננו את דף הבית.';
+    } catch (e) {
+      $(msgId).textContent = 'השמירה נכשלה: ' + e.message;
+    }
+  }
+  $('saveText').addEventListener('click', () => saveFields(['hero_h1', 'hero_sub', 'pergola_h2', 'pergola_body', 'gate_h2', 'gate_body', 'stairs_h2', 'stairs_body'], 'textMsg'));
+  $('saveContact').addEventListener('click', () => saveFields(['contact_phone', 'contact_email'], 'textMsg'));
+
+  // הקטנה בדפדפן לפני ההעלאה, כדי שתמונות גדולות מהטלפון יעברו את המגבלה
+  function shrinkToJpeg(file, maxW) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('לא ניתן לקרוא את התמונה')); };
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.naturalWidth);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => (b ? resolve(b) : reject(new Error('הקטנת התמונה נכשלה'))), 'image/jpeg', 0.86);
+      };
+      img.src = url;
+    });
+  }
+
+  async function uploadSlot(slot) {
+    const input = $('f_' + slot);
+    const m = $('imgMsg_' + slot);
+    const file = input.files[0];
+    if (!file) { m.textContent = 'בחרו קובץ תמונה.'; return; }
+    m.textContent = 'מעלה...';
+    try {
+      const blob = await shrinkToJpeg(file, 2000);
+      const res = await fetch('/admin/api/upload?slot=' + encodeURIComponent(slot), {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'image/jpeg' },
+        body: blob
+      });
+      if (res.status === 401) { logout('הסיסמה לא נכונה או שפג התוקף.'); return; }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'שגיאה');
+      state.content['img_' + slot] = data.url;
+      const p = $('prev_' + slot);
+      p.src = data.url;
+      p.classList.remove('hidden');
+      input.value = '';
+      m.textContent = 'התמונה הועלתה. רעננו את דף הבית כדי לראות אותה.';
+    } catch (e) {
+      m.textContent = 'ההעלאה נכשלה: ' + e.message;
+    }
+  }
 
   if (token) load().catch(() => {});
 })();

@@ -213,8 +213,8 @@
   <div id="heroScene" aria-hidden="true"></div>
   <div class="hero-copy">
     <p class="eyebrow">יפרח מתכות בע״מ</p>
-    <h1>נוצר לאור.<br>מהונדס באלומיניום.<br>מונע על ידי פרט אדריכלי.</h1>
-    <p>פרגולות אלומיניום, שערים, גדרות, מדרגות ומעקות. מידות מדויקות, גימור נקי, ותהליך הצעה שקוף.</p>
+    <h1 data-cms="hero_h1">נוצר לאור.<br>מהונדס באלומיניום.<br>מונע על ידי פרט אדריכלי.</h1>
+    <p data-cms="hero_sub">פרגולות אלומיניום, שערים, גדרות, מדרגות ומעקות. מידות מדויקות, גימור נקי, ותהליך הצעה שקוף.</p>
     <a class="scroll-cue" href="#intro"><span></span>גללו למטה</a>
   </div>
 </section>
@@ -230,9 +230,9 @@
     <div class="layer" data-i="2" style="--a:#13171E;--b:#3B6EA5"></div>
     <div class="layer-veil" aria-hidden="true"></div>
     <div class="slides">
-      <article class="slide" data-i="0"><p class="eyebrow">פרגולות</p><h2>מרחב מוצל, מתוכנן לפי השמש</h2><p class="body">קירוי ותאורה שקועה, בתכנון מדויק לפי המידות שלכם.</p><a class="btn" href="#p-pergola" data-pick="pergola">לפרטי הפרגולות</a><button class="info-btn" type="button" data-title="פרגולות" data-src="p-pergola" aria-label="הסבר על סוגי הפרגולות">i</button></article>
-      <article class="slide" data-i="1"><p class="eyebrow">שערים וגדרות</p><h2>כניסה וגבול, באותו קו מתכתי</h2><p class="body">שערים מפרופיל מקור, מעוין, הייטק אטום ומנעולים לבחירה. גדרות לפי אורך ודגם, עם שער משולב לפי הצורך.</p><a class="btn" href="#p-gate" data-pick="fencegate">לפרטי השערים והגדרות</a><button class="info-btn" type="button" data-title="שערים וגדרות" data-src="p-gate" aria-label="הסבר על סוגי השערים והגדרות">i</button></article>
-      <article class="slide" data-i="2"><p class="eyebrow">מדרגות ומעקות</p><h2>כל קו במתכת, לפי המידה</h2><p class="body">ספרו לנו מה אתם צריכים, ונחזור עם הצעה מסודרת.</p><a class="btn" href="#p-stairs" data-pick="stairs">לפרטי מדרגות ומעקות</a><button class="info-btn" type="button" data-title="מדרגות ומעקות" data-src="p-stairs" aria-label="הסבר על מדרגות ומעקות">i</button></article>
+      <article class="slide" data-i="0"><p class="eyebrow">פרגולות</p><h2 data-cms="pergola_h2">מרחב מוצל, מתוכנן לפי השמש</h2><p class="body" data-cms="pergola_body">קירוי ותאורה שקועה, בתכנון מדויק לפי המידות שלכם.</p><a class="btn" href="#p-pergola" data-pick="pergola">לפרטי הפרגולות</a><button class="info-btn" type="button" data-title="פרגולות" data-src="p-pergola" aria-label="הסבר על סוגי הפרגולות">i</button></article>
+      <article class="slide" data-i="1"><p class="eyebrow">שערים וגדרות</p><h2 data-cms="gate_h2">כניסה וגבול, באותו קו מתכתי</h2><p class="body" data-cms="gate_body">שערים מפרופיל מקור, מעוין, הייטק אטום ומנעולים לבחירה. גדרות לפי אורך ודגם, עם שער משולב לפי הצורך.</p><a class="btn" href="#p-gate" data-pick="fencegate">לפרטי השערים והגדרות</a><button class="info-btn" type="button" data-title="שערים וגדרות" data-src="p-gate" aria-label="הסבר על סוגי השערים והגדרות">i</button></article>
+      <article class="slide" data-i="2"><p class="eyebrow">מדרגות ומעקות</p><h2 data-cms="stairs_h2">כל קו במתכת, לפי המידה</h2><p class="body" data-cms="stairs_body">ספרו לנו מה אתם צריכים, ונחזור עם הצעה מסודרת.</p><a class="btn" href="#p-stairs" data-pick="stairs">לפרטי מדרגות ומעקות</a><button class="info-btn" type="button" data-title="מדרגות ומעקות" data-src="p-stairs" aria-label="הסבר על מדרגות ומעקות">i</button></article>
     </div>
   </div>
 </section>
@@ -374,8 +374,8 @@
       <p>יפרח מתכות בע״מ</p>
     </div>
     <div>
-      <p>אימייל: <a href="mailto:ifrachmetals@gmail.com">ifrachmetals@gmail.com</a></p>
-      <p>טלפון ופרטים נוספים יופיעו כאן לפני ההשקה.</p>
+      <p>אימייל: <a href="mailto:ifrachmetals@gmail.com" data-cms-email>ifrachmetals@gmail.com</a></p>
+      <p data-cms-phone-wrap hidden>טלפון: <a href="tel:" dir="ltr" data-cms-phone></a></p>
     </div>
   </div>
 </footer>
@@ -843,6 +843,31 @@
     status.textContent = '';
     const t = $('thanks'); t.classList.add('show'); t.focus({ preventScroll: true });
   });
+})();
+
+// תוכן ניתן לעריכה מדף הניהול. אם אין תוכן שמור, נשארים הטקסטים והתמונות המקוריים בדף.
+(function applySiteContent() {
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const setText = (key, v) => { if (!v) return; document.querySelectorAll('[data-cms="' + key + '"]').forEach(n => { n.textContent = v; }); };
+  const setBg = (sel, url) => { const n = document.querySelector(sel); if (n && url) n.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; };
+
+  fetch('/site-content').then(r => (r.ok ? r.json() : null)).then(d => {
+    const v = (d && d.values) || {};
+    if (v.hero_h1) {
+      document.querySelectorAll('[data-cms="hero_h1"]').forEach(n => { n.innerHTML = v.hero_h1.split('\n').map(esc).join('<br>'); });
+    }
+    ['hero_sub', 'pergola_h2', 'pergola_body', 'gate_h2', 'gate_body', 'stairs_h2', 'stairs_body'].forEach(k => setText(k, v[k]));
+    if (v.contact_email) document.querySelectorAll('[data-cms-email]').forEach(a => { a.textContent = v.contact_email; a.href = 'mailto:' + v.contact_email; });
+    if (v.contact_phone) {
+      const a = document.querySelector('[data-cms-phone]');
+      const w = document.querySelector('[data-cms-phone-wrap]');
+      if (a && w) { a.textContent = v.contact_phone; a.href = 'tel:' + v.contact_phone.replace(/[^\d+]/g, ''); w.hidden = false; }
+    }
+    setBg('#heroScene', v.img_hero);
+    setBg('.layer[data-i="0"]', v.img_pergola);
+    setBg('.layer[data-i="1"]', v.img_fence);
+    setBg('.layer[data-i="2"]', v.img_stairs);
+  }).catch(() => {});
 })();
 </script>
 </body>
