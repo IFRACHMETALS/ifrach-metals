@@ -1,15 +1,42 @@
 // quote_pdf.mjs
-// יוצר PDF מעוצב של בקשת הצעת מחיר. הדפדפן (Chromium) רץ בתוך פונקציית Netlify.
+// יוצר PDF מעוצב של בקשת הצעת מחיר בלי דפדפן: pdfkit מצייר, והעברית מסודרת ידנית מילה-מילה.
 // הפונקציה מחזירה Buffer של ה-PDF, או זורקת שגיאה. המייל ממשיך לעבוד גם בלי הקובץ.
-import puppeteer from 'puppeteer-core';
+import PDFDocument from 'pdfkit';
 import { FONT_REGULAR, FONT_BOLD } from './quote_fonts.mjs';
 import { LOGO_PNG } from './quote_assets.mjs';
 
-const esc = v => String(v ?? '')
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-
+const W = 595.28, H = 841.89, M = 44; // A4 בנקודות
+const C = { ink: '#0F1724', navy: '#152842', blue: '#3B6EA5', muted: '#667085', soft: '#F5F7FA', line: '#E4E8EF', silver: '#98A2B3', body: '#344054', white: '#FFFFFF' };
 const TYPE_LABEL = { pergola: 'פרגולה', gate: 'שער', fence: 'גדר', stairs: 'מדרגות', railing: 'מעקה', other: 'עבודה מיוחדת', special: 'עבודה מיוחדת' };
+
+// מילה עברית מצוירת הפוך כדי שתיראה נכון בציור משמאל לימין. מילים לועזיות ומספרים נשארים כמו שהם.
+const hasHeb = w => /[\u0590-\u05FF]/.test(w);
+const glyphs = w => (hasHeb(w) ? [...w].reverse().join('') : w);
+const wordsOf = line => String(line ?? '').split(' ').filter(x => x !== '');
+
+// רוחב שורה שלמה, כולל רווחים בין המילים
+function rtlWidth(doc, line) {
+  const words = wordsOf(line);
+  const sp = doc.widthOfString(' ');
+  return words.reduce((a, w) => a + doc.widthOfString(glyphs(w)), 0) + sp * Math.max(0, words.length - 1);
+}
+
+// מצייר שורה מימין לשמאל: המילה הראשונה בלוגיקה נכתבת הכי ימינה
+function drawRtl(doc, line, right, y) {
+  const sp = doc.widthOfString(' ');
+  let x = right;
+  for (const w of wordsOf(line)) {
+    const g = glyphs(w);
+    x -= doc.widthOfString(g);
+    doc.text(g, x, y, { lineBreak: false });
+    x -= sp;
+  }
+}
+
+// שורה שמתחילה מהקצה השמאלי שנתון
+function rtlLeft(doc, line, left, y) {
+  drawRtl(doc, line, left + rtlWidth(doc, line), y);
+}
 
 function dims(it) {
   if (it.type === 'fence') return it.width + ' מ׳ אורך';
@@ -21,142 +48,165 @@ function fmtDate(iso) {
   catch (_) { return ''; }
 }
 
-export function quotePdfHtml(q) {
+function setFont(doc, bold, size, color) {
+  doc.font(bold ? 'bold' : 'reg').fontSize(size).fillColor(color);
+}
+
+// שוברת טקסט לשורות לפי רוחב, בלי לשבור מילים. שורות חדשות מהטקסט נשמרות.
+function wrap(doc, text, maxW) {
+  const out = [];
+  for (const para of String(text ?? '').split('\n')) {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (!words.length) { out.push(''); continue; }
+    let cur = words[0];
+    for (const w of words.slice(1)) {
+      const t = cur + ' ' + w;
+      if (rtlWidth(doc, t) > maxW) { out.push(cur); cur = w; } else cur = t;
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+// טקסט מיושר לימין. right = הקצה הימני. מחזיר את הגובה הבא.
+function rtl(doc, text, right, y, { size = 10, bold = false, color = C.ink, maxW = null, lh = 1.45 } = {}) {
+  setFont(doc, bold, size, color);
+  const lines = maxW ? wrap(doc, text, maxW) : [String(text ?? '')];
+  let yy = y;
+  for (const line of lines) {
+    drawRtl(doc, line, right, yy);
+    yy += size * lh;
+  }
+  return yy;
+}
+
+// טקסט לועזי או מספרים, מיושר לשמאל
+function ltr(doc, text, left, y, { size = 9, bold = false, color = C.muted } = {}) {
+  setFont(doc, bold, size, color);
+  doc.text(String(text ?? ''), left, y, { lineBreak: false });
+}
+
+function draw(doc, q) {
   const c = q.customer || {};
-  const items = (q.items || []).map((it, i) => `
-    <div class="item">
-      <div class="idx">${i + 1}</div>
-      <div class="info">
-        <div class="item-name">${esc(TYPE_LABEL[it.type] || it.type)}</div>
-        <div class="dims">${esc(dims(it))}</div>
-        ${it.spec ? `<div class="spec">${esc(it.spec)}</div>` : ''}
-      </div>
-      <div class="qty"><span>כמות</span><b>${esc(it.qty)}</b></div>
-    </div>`).join('');
+  const R = W - M; // הקצה הימני של התוכן
+  const PAD = 16;
 
-  const field = (label, value) => `<div class="field"><span>${esc(label)}</span><b>${esc(value || '-')}</b></div>`;
-  const price = q.price != null && q.price !== ''
-    ? `<div class="price"><span>מחיר מוצע</span><b>${esc(q.price)} ₪</b></div>`
-    : '';
+  // כותרת: לוגו מימין ושם העסק לידו
+  const logoH = 62, logoW = logoH * 200 / 269;
+  doc.image(Buffer.from(LOGO_PNG.split(',')[1], 'base64'), R - logoW, 34, { height: logoH });
+  rtl(doc, 'יפרח מתכות', R - logoW - 12, 42, { size: 18, bold: true, color: C.navy });
+  rtl(doc, 'פרגולות · שערים · גדרות · מדרגות ומעקות', R - logoW - 12, 68, { size: 8.5, color: C.muted });
 
-  return `<!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8">
-<style>
-  @font-face { font-family: "IfrachSans"; src: url(data:font/ttf;base64,${FONT_REGULAR}) format("truetype"); font-weight: 400; }
-  @font-face { font-family: "IfrachSans"; src: url(data:font/ttf;base64,${FONT_BOLD}) format("truetype"); font-weight: 700; }
-  @page { size: A4; margin: 0; }
-  :root { --ink:#0F1724; --navy:#152842; --blue:#3B6EA5; --muted:#667085; --soft:#F5F7FA; --line:#E4E8EF; --silver:#98A2B3; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; padding:0; background:#fff; color:var(--ink); font-family:"IfrachSans", Arial, sans-serif; font-size:10.5pt; }
-  .page { width:210mm; height:297mm; position:relative; overflow:hidden; padding: 14mm 16mm 0; }
+  // מזהה ותאריך משמאל
+  ltr(doc, '#' + q.id, M, 42, { size: 9, bold: true, color: C.navy });
+  ltr(doc, fmtDate(q.created_at), M, 56, { size: 8.5 });
 
-  .top { display:flex; align-items:center; justify-content:space-between; padding-bottom: 6mm; border-bottom: 1px solid var(--line); }
-  .brand { display:flex; align-items:center; gap: 4.5mm; }
-  .brand img { height: 22mm; width: auto; }
-  .brand-name { font-size: 17pt; font-weight: 700; color: var(--navy); letter-spacing: .2mm; }
-  .brand-sub { font-size: 8.5pt; color: var(--muted); margin-top: 1mm; }
-  .meta { text-align: left; font-size: 8.5pt; color: var(--muted); line-height: 1.8; direction: ltr; }
-  .meta b { color: var(--navy); font-weight: 700; }
+  doc.moveTo(M, 116).lineTo(R, 116).lineWidth(0.8).strokeColor(C.line).stroke();
 
-  .title { display:flex; align-items:center; justify-content:space-between; margin: 7mm 0 5mm; }
-  .title h1 { font-size: 20pt; margin:0; color: var(--ink); font-weight:700; }
-  .chip { font-size: 9pt; color: #fff; background: var(--blue); padding: 1.2mm 4mm; border-radius: 20mm; font-weight:700; }
+  // כותרת הדף עם תג "חדשה" משמאל
+  rtl(doc, 'בקשה להצעת מחיר', R, 134, { size: 20, bold: true, color: C.ink });
+  doc.roundedRect(M, 140, 58, 18, 9).fill(C.blue);
+  setFont(doc, true, 9, C.white);
+  doc.text(glyphs('חדשה'), M, 144.5, { width: 58, align: 'center', lineBreak: false });
 
-  .panel { background: var(--soft); border-radius: 4mm; padding: 5mm 6mm; margin-bottom: 5mm; }
-  .panel h2 { font-size: 10pt; margin: 0 0 3.5mm; color: var(--blue); font-weight:700; letter-spacing: .2mm; }
-  .grid { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm 6mm; }
-  .field span { display:block; font-size: 8.5pt; color: var(--muted); margin-bottom: .8mm; }
-  .field b { font-weight:700; font-size: 10.5pt; color: var(--ink); }
-  .details { margin-top: 4mm; padding-top: 4mm; border-top: 1px solid var(--line); font-size: 10pt; line-height: 1.7; white-space: pre-line; color: #344054; }
+  // פרטי הלקוח
+  const fields = [['שם', c.name], ['טלפון', c.phone], ['אימייל', c.email], ['אזור', c.location], ['דרך קשר מועדפת', c.pref]];
+  const innerW = (R - M) - PAD * 2;
+  const colW = innerW / 3;
+  const rowH = 34;
+  const rows = Math.ceil(fields.length / 3);
+  const detailsText = q.details ? String(q.details) : '';
+  setFont(doc, false, 10, C.body);
+  const detailLines = detailsText ? wrap(doc, detailsText, innerW) : [];
+  const panelY = 172;
+  const panelH = 14 + 20 + rows * rowH + (detailLines.length ? 14 + detailLines.length * 15 : 0) + 8;
+  doc.roundedRect(M, panelY, R - M, panelH, 12).fill(C.soft);
 
-  .items-title { font-size: 10pt; margin: 6mm 0 3mm; color: var(--blue); font-weight:700; letter-spacing: .2mm; }
-  .item { display:flex; align-items:center; gap: 4mm; border: 1px solid var(--line); border-radius: 4mm; padding: 4mm 5mm; margin-bottom: 3mm; }
-  .idx { width: 9mm; height: 9mm; border-radius: 50%; background: var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size: 10pt; flex-shrink: 0; }
-  .info { flex: 1; }
-  .item-name { font-size: 12pt; font-weight: 700; color: var(--navy); }
-  .dims { font-size: 10pt; color: var(--ink); margin-top: .8mm; }
-  .spec { font-size: 9.5pt; color: var(--muted); margin-top: 1.2mm; line-height: 1.6; }
-  .qty { text-align: center; background: var(--soft); border-radius: 3mm; padding: 2mm 4mm; min-width: 20mm; }
-  .qty span { display:block; font-size: 8pt; color: var(--muted); }
-  .qty b { font-size: 13pt; color: var(--navy); }
+  let y = panelY + 14;
+  rtl(doc, 'פרטי הלקוח', R - PAD, y, { size: 10, bold: true, color: C.blue });
+  y += 20;
+  fields.forEach(([label, value], i) => {
+    const right = R - PAD - (i % 3) * colW;
+    const fy = y + Math.floor(i / 3) * rowH;
+    rtl(doc, label, right, fy, { size: 8.5, color: C.muted });
+    rtl(doc, value || '-', right, fy + 12, { size: 10.5, bold: true, color: C.ink, maxW: colW - 8, lh: 1.3 });
+  });
+  y += rows * rowH;
+  if (detailLines.length) {
+    doc.moveTo(M + PAD, y + 2).lineTo(R - PAD, y + 2).lineWidth(0.6).strokeColor(C.line).stroke();
+    rtl(doc, detailsText, R - PAD, y + 10, { size: 10, color: C.body, maxW: innerW, lh: 1.5 });
+  }
 
-  .price { margin-top: 4mm; display:flex; justify-content: space-between; align-items:center; background: var(--navy); color:#fff; border-radius: 4mm; padding: 4mm 6mm; }
-  .price span { font-size: 10pt; }
-  .price b { font-size: 14pt; }
+  // הפריטים
+  let iy = panelY + panelH + 20;
+  rtl(doc, 'הפריטים שהתבקשו', R, iy, { size: 10, bold: true, color: C.blue });
+  iy += 18;
 
-  .note { margin-top: 6mm; font-size: 9.5pt; color: var(--muted); line-height: 1.7; border-right: 1.2mm solid var(--blue); padding: 1mm 4mm; }
+  const qtyW = 60, qx = M + PAD;
+  const textRight = R - PAD - 25 - 14;            // מתחת לעיגול המספר
+  const textMaxW = textRight - (qx + qtyW + 14);  // עד התיבה של הכמות
+  (q.items || []).forEach((it, i) => {
+    setFont(doc, false, 9.5, C.muted);
+    const specLines = it.spec ? wrap(doc, it.spec, textMaxW) : [];
+    const boxH = 12 + 17 + 14 + (specLines.length ? 4 + specLines.length * 14 : 0) + 12;
+    doc.roundedRect(M, iy, R - M, boxH, 10).lineWidth(0.8).strokeColor(C.line).stroke();
 
-  .foot { position:absolute; bottom: 8mm; left: 16mm; right: 16mm; display:flex; justify-content: space-between; font-size: 8.5pt; color: var(--silver); border-top: 1px solid var(--line); padding-top: 3mm; }
-</style></head>
-<body>
-<div class="page">
-  <div class="top">
-    <div class="brand">
-      <img src="${LOGO_PNG}" alt="">
-      <div>
-        <div class="brand-name">יפרח מתכות</div>
-        <div class="brand-sub">פרגולות · שערים · גדרות · מדרגות ומעקות</div>
-      </div>
-    </div>
-    <div class="meta">
-      <div><b>${esc(q.id)}</b> · מזהה</div>
-      <div>${esc(fmtDate(q.created_at))}</div>
-    </div>
-  </div>
+    // מספר הפריט בעיגול מימין
+    const cx = R - PAD - 12.5, cy = iy + boxH / 2;
+    doc.circle(cx, cy, 12.5).fill(C.navy);
+    setFont(doc, true, 10, C.white);
+    doc.text(String(i + 1), cx - 12.5, cy - 5.5, { width: 25, align: 'center', lineBreak: false });
 
-  <div class="title">
-    <h1>בקשה להצעת מחיר</h1>
-    <span class="chip">חדשה</span>
-  </div>
+    // כמות משמאל
+    doc.roundedRect(qx, cy - 19, qtyW, 38, 6).fill(C.soft);
+    setFont(doc, false, 8, C.muted);
+    doc.text(glyphs('כמות'), qx, cy - 14, { width: qtyW, align: 'center', lineBreak: false });
+    setFont(doc, true, 13, C.navy);
+    doc.text(String(it.qty), qx, cy - 3, { width: qtyW, align: 'center', lineBreak: false });
 
-  <div class="panel">
-    <h2>פרטי הלקוח</h2>
-    <div class="grid">
-      ${field('שם', c.name)}${field('טלפון', c.phone)}${field('אימייל', c.email)}
-      ${field('אזור', c.location)}${field('דרך קשר מועדפת', c.pref)}
-    </div>
-    ${q.details ? `<div class="details">${esc(q.details)}</div>` : ''}
-  </div>
+    // שם הפריט, מידות ומפרט
+    let ty = iy + 12;
+    ty = rtl(doc, TYPE_LABEL[it.type] || it.type, textRight, ty, { size: 12, bold: true, color: C.navy, lh: 1.3 });
+    ty = rtl(doc, dims(it), textRight, ty + 2, { size: 10, color: C.ink, lh: 1.3 });
+    if (specLines.length) rtl(doc, it.spec, textRight, ty + 4, { size: 9.5, color: C.muted, maxW: textMaxW, lh: 1.45 });
 
-  <div class="items-title">הפריטים שהתבקשו</div>
-  ${items}
-  ${price}
+    iy += boxH + 10;
+  });
 
-  <div class="note">ההצעה נוצרה מהאתר ולא נשלחה ללקוח עדיין. התמחור והשליחה נעשים מדף הניהול.</div>
+  // מחיר, אם הוזן
+  if (q.price != null && q.price !== '') {
+    doc.roundedRect(M, iy + 6, R - M, 44, 10).fill(C.navy);
+    rtl(doc, 'מחיר מוצע', R - PAD, iy + 19, { size: 10, color: C.white });
+    setFont(doc, true, 14, C.white);
+    doc.text(String(q.price) + ' ₪', M + PAD, iy + 18, { lineBreak: false });
+    iy += 60;
+  }
 
-  <div class="foot"><span>יפרח מתכות בע״מ</span><span>מסמך פנימי · הופק אוטומטית</span></div>
-</div>
-</body></html>`;
+  // הערה
+  rtl(doc, 'ההצעה נוצרה מהאתר ולא נשלחה ללקוח עדיין. התמחור והשליחה נעשים מדף הניהול.', R, iy + 8, { size: 9.5, color: C.muted, maxW: R - M - 4, lh: 1.6 });
+
+  // כותרת תחתונה
+  doc.moveTo(M, H - 44).lineTo(R, H - 44).lineWidth(0.8).strokeColor(C.line).stroke();
+  rtl(doc, 'יפרח מתכות בע״מ', R, H - 34, { size: 8.5, color: C.silver });
+  setFont(doc, false, 8.5, C.silver);
+  rtlLeft(doc, 'מסמך פנימי · הופק אוטומטית', M, H - 34);
 }
 
-// מפעיל דפדפן ומחזיר PDF. הדפדפן נשמר בין קריאות באותו מופע פונקציה כדי לחסוך זמן הפעלה.
-// החבילה של Chromium טוענת את ספריות המערכת רק כשהיא מזהה סביבת AWS Lambda.
-// Netlify לא מגדיר את המשתנה הזה, לכן מגדירים אותו לפני הטעינה, והחבילה נטענת מאוחר יותר (import דינמי).
-let browserPromise = null;
-async function getBrowser() {
-  if (!browserPromise) {
-    browserPromise = (async () => {
-      if (!process.env.AWS_EXECUTION_ENV) process.env.AWS_EXECUTION_ENV = 'AWS_Lambda_nodejs22.x';
-      const { default: chromium } = await import('@sparticuz/chromium');
-      return puppeteer.launch({
-        args: chromium.args,
-        executablePath: await chromium.executablePath(),
-        headless: true,
-        defaultViewport: { width: 794, height: 1123 }
-      });
-    })().catch(err => { browserPromise = null; throw err; });
-  }
-  return browserPromise;
-}
-
-export async function buildQuotePdf(q) {
-  const browser = await getBrowser();
-  const page = await browser.newPage();
-  try {
-    await page.setContent(quotePdfHtml(q), { waitUntil: 'load' });
-    const pdf = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
-    return Buffer.from(pdf);
-  } finally {
-    await page.close();
-  }
+// מחזיר PDF כ-Buffer. מופעל מתוך שליחת המייל.
+export function buildQuotePdf(q) {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({ size: 'A4', margin: 0, info: { Title: 'בקשת הצעת מחיר ' + q.id, Author: 'יפרח מתכות' } });
+      doc.registerFont('reg', Buffer.from(FONT_REGULAR, 'base64'));
+      doc.registerFont('bold', Buffer.from(FONT_BOLD, 'base64'));
+      const chunks = [];
+      doc.on('data', chunk => chunks.push(chunk));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+      draw(doc, q);
+      doc.end();
+    } catch (err) {
+      reject(err);
+    }
+  });
 }
