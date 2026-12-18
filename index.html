@@ -195,6 +195,10 @@
   .cms-bar button{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit}
   .cms-bar button.ghost{background:transparent;border:1px solid var(--line)}
   .cms-bar .cms-msg{color:var(--silver);min-width:120px}
+  body.cms-on .pcard{position:relative}
+  .cms-pc{position:absolute;top:10px;inset-inline-start:10px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}
+  .cms-pc button{background:var(--navy);color:var(--white);border:1px solid var(--blue);border-radius:8px;padding:6px 9px;font:inherit;font-size:13px;cursor:pointer}
+  .cms-pen.abs{width:auto;padding:0 12px;border-radius:18px;height:36px}
 </style>
 </head>
 <body>
@@ -220,9 +224,9 @@
 <section class="hero" id="top" aria-label="מבוא">
   <div id="heroScene" aria-hidden="true"></div>
   <div class="hero-copy">
-    <p class="eyebrow">יפרח מתכות בע״מ</p>
-    <h1 data-cms="hero_h1">נוצר לאור.<br>מהונדס באלומיניום.<br>מונע על ידי פרט אדריכלי.</h1>
-    <p data-cms="hero_sub">פרגולות אלומיניום, שערים, גדרות, מדרגות ומעקות. מידות מדויקות, גימור נקי, ותהליך הצעה שקוף.</p>
+    <p data-cms="hero_eyebrow" data-label="תגית ראשית" class="eyebrow">יפרח מתכות בע״מ</p>
+    <h1 data-cms="hero_h1" data-lines data-multi data-label="כותרת ראשית">נוצר לאור.<br>מהונדס באלומיניום.<br>מונע על ידי פרט אדריכלי.</h1>
+    <p data-cms="hero_sub" data-multi data-label="תת-כותרת">פרגולות אלומיניום, שערים, גדרות, מדרגות ומעקות. מידות מדויקות, גימור נקי, ותהליך הצעה שקוף.</p>
     <a class="scroll-cue" href="#intro"><span></span>גללו למטה</a>
   </div>
 </section>
@@ -238,9 +242,9 @@
     <div class="layer" data-i="2" style="--a:#13171E;--b:#3B6EA5"></div>
     <div class="layer-veil" aria-hidden="true"></div>
     <div class="slides">
-      <article class="slide" data-i="0"><p class="eyebrow">פרגולות</p><h2 data-cms="pergola_h2">מרחב מוצל, מתוכנן לפי השמש</h2><p class="body" data-cms="pergola_body">קירוי ותאורה שקועה, בתכנון מדויק לפי המידות שלכם.</p><a class="btn" href="#p-pergola" data-pick="pergola">לפרטי הפרגולות</a><button class="info-btn" type="button" data-title="פרגולות" data-src="p-pergola" aria-label="הסבר על סוגי הפרגולות">i</button></article>
-      <article class="slide" data-i="1"><p class="eyebrow">שערים וגדרות</p><h2 data-cms="gate_h2">כניסה וגבול, באותו קו מתכתי</h2><p class="body" data-cms="gate_body">שערים מפרופיל מקור, מעוין, הייטק אטום ומנעולים לבחירה. גדרות לפי אורך ודגם, עם שער משולב לפי הצורך.</p><a class="btn" href="#p-gate" data-pick="fencegate">לפרטי השערים והגדרות</a><button class="info-btn" type="button" data-title="שערים וגדרות" data-src="p-gate" aria-label="הסבר על סוגי השערים והגדרות">i</button></article>
-      <article class="slide" data-i="2"><p class="eyebrow">מדרגות ומעקות</p><h2 data-cms="stairs_h2">כל קו במתכת, לפי המידה</h2><p class="body" data-cms="stairs_body">ספרו לנו מה אתם צריכים, ונחזור עם הצעה מסודרת.</p><a class="btn" href="#p-stairs" data-pick="stairs">לפרטי מדרגות ומעקות</a><button class="info-btn" type="button" data-title="מדרגות ומעקות" data-src="p-stairs" aria-label="הסבר על מדרגות ומעקות">i</button></article>
+      <article class="slide" data-i="0"><p data-cms="slide_pergola_eyebrow" data-label="תגית פרגולות" class="eyebrow">פרגולות</p><h2 data-cms="pergola_h2" data-label="כותרת פרגולות">מרחב מוצל, מתוכנן לפי השמש</h2><p class="body" data-cms="pergola_body" data-multi data-label="תיאור פרגולות">קירוי ותאורה שקועה, בתכנון מדויק לפי המידות שלכם.</p><a class="btn" href="#p-pergola" data-pick="pergola">לפרטי הפרגולות</a><button class="info-btn" type="button" data-title="פרגולות" data-src="p-pergola" aria-label="הסבר על סוגי הפרגולות">i</button></article>
+      <article class="slide" data-i="1"><p data-cms="slide_gate_eyebrow" data-label="תגית שערים וגדרות" class="eyebrow">שערים וגדרות</p><h2 data-cms="gate_h2" data-label="כותרת שערים וגדרות">כניסה וגבול, באותו קו מתכתי</h2><p class="body" data-cms="gate_body" data-multi data-label="תיאור שערים וגדרות">שערים מפרופיל מקור, מעוין, הייטק אטום ומנעולים לבחירה. גדרות לפי אורך ודגם, עם שער משולב לפי הצורך.</p><a class="btn" href="#p-gate" data-pick="fencegate">לפרטי השערים והגדרות</a><button class="info-btn" type="button" data-title="שערים וגדרות" data-src="p-gate" aria-label="הסבר על סוגי השערים והגדרות">i</button></article>
+      <article class="slide" data-i="2"><p data-cms="slide_stairs_eyebrow" data-label="תגית מדרגות" class="eyebrow">מדרגות ומעקות</p><h2 data-cms="stairs_h2" data-label="כותרת מדרגות ומעקות">כל קו במתכת, לפי המידה</h2><p class="body" data-cms="stairs_body" data-multi data-label="תיאור מדרגות ומעקות">ספרו לנו מה אתם צריכים, ונחזור עם הצעה מסודרת.</p><a class="btn" href="#p-stairs" data-pick="stairs">לפרטי מדרגות ומעקות</a><button class="info-btn" type="button" data-title="מדרגות ומעקות" data-src="p-stairs" aria-label="הסבר על מדרגות ומעקות">i</button></article>
     </div>
   </div>
 </section>
@@ -248,21 +252,21 @@
 <section class="intro" id="intro" aria-labelledby="introTitle">
   <div class="wrap intro-grid">
     <div class="reveal">
-      <p class="eyebrow">עקרונות</p>
-      <h2 id="introTitle">מידות ברורות. בלי הפתעות בדרך.</h2>
+      <p data-cms="intro_eyebrow" data-label="תגית עקרונות" class="eyebrow">עקרונות</p>
+      <h2 data-cms="intro_h2" data-label="כותרת עקרונות" id="introTitle">מידות ברורות. בלי הפתעות בדרך.</h2>
     </div>
     <div class="reveal">
-      <p class="lead">כל פרויקט נמדד במקום, מתוכנן לפי הצרכים ומיוצר באלומיניום או בפלדה. בעמוד הזה תמצאו דוגמאות מהעבודה, ואחר כך אפשר לבקש הצעה לפי מידות.</p>
-      <ul class="facts"><li>מדידה במקום</li><li>שרטוט לפני ייצור</li><li>גימור מט או מברשת</li></ul>
+      <p data-cms="intro_lead" data-multi data-label="טקסט עקרונות" class="lead">כל פרויקט נמדד במקום, מתוכנן לפי הצרכים ומיוצר באלומיניום או בפלדה. בעמוד הזה תמצאו דוגמאות מהעבודה, ואחר כך אפשר לבקש הצעה לפי מידות.</p>
+      <ul class="facts"><li data-cms="intro_fact_1" data-label="יתרון 1">מדידה במקום</li><li data-cms="intro_fact_2" data-label="יתרון 2">שרטוט לפני ייצור</li><li data-cms="intro_fact_3" data-label="יתרון 3">גימור מט או מברשת</li></ul>
     </div>
   </div>
 </section>
 
 <section class="projects" aria-labelledby="projTitle">
   <div class="wrap">
-    <p class="eyebrow reveal">עבודות נבחרות</p>
-    <h2 id="projTitle" class="reveal">פרויקטים</h2>
-    <p class="hint">גררו עם העכבר, או החליקו באצבע במובייל.</p>
+    <p data-cms="proj_eyebrow" data-label="תגית פרויקטים" class="eyebrow reveal">עבודות נבחרות</p>
+    <h2 data-cms="proj_h2" data-label="כותרת פרויקטים" id="projTitle" class="reveal">פרויקטים</h2>
+    <p data-cms="proj_hint" data-label="הנחיה בגלריה" class="hint">גררו עם העכבר, או החליקו באצבע במובייל.</p>
   </div>
   <div class="drag" id="dragTrack" tabindex="0" aria-label="גלריית פרויקטים. ניתן לגרור אופקית">
     <figure class="pcard" style="--c1:#152842;--c2:#2E3644"><div class="pimg"></div><figcaption>פרגולה בחצר פרטית</figcaption></figure>
@@ -276,22 +280,22 @@
 <!-- קטלוג -->
 <section id="catalog" aria-labelledby="catTitle">
   <div class="wrap">
-    <p class="eyebrow reveal">מה אנחנו מייצרים</p>
-    <h2 id="catTitle" class="reveal">מוצרים</h2>
-    <p class="lead reveal">בחרו קטגוריה כדי לראות את האפשרויות ולמלא את השדות שנדרשים להצעה.</p>
+    <p data-cms="cat_eyebrow" data-label="תגית מוצרים" class="eyebrow reveal">מה אנחנו מייצרים</p>
+    <h2 data-cms="cat_h2" data-label="כותרת מוצרים" id="catTitle" class="reveal">מוצרים</h2>
+    <p data-cms="cat_lead" data-multi data-label="טקסט מוצרים" class="lead reveal">בחרו קטגוריה כדי לראות את האפשרויות ולמלא את השדות שנדרשים להצעה.</p>
     <div id="p-pergola" class="product-explain" style="margin-top:3rem">
-      <div class="opt reveal"><h4>פרגולה אלומיניום קלאסית</h4><p>מבנה עם עמודים וקורות אלומיניום, ותקרה מכוונת או קבועה. מתאימה לחצר, גג ומרפסת.</p><p class="tags">מידות נדרשות: אורך ורוחב · סוג פרופיל · תאורה שקועה (כמות פסי LED) · קירוי: סנפל או סנטף BH</p></div>
-      <div class="opt reveal"><h4>פרגולת קו אפס תחתון</h4><p>פרגולה שהקורה התחתונה שלה מיושרת לקו אחד עם התקרה, בלי בליטה מתחתיה. מתאימה לעיצוב מינימליסטי.</p><p class="tags">מידות נדרשות: אורך ורוחב · סוג פרופיל · תאורה שקועה · קירוי</p></div>
+      <div class="opt reveal"><h4 data-cms="opt_1_h4" data-label="מוצר 1: כותרת">פרגולה אלומיניום קלאסית</h4><p data-cms="opt_1_p" data-multi data-label="מוצר 1: תיאור">מבנה עם עמודים וקורות אלומיניום, ותקרה מכוונת או קבועה. מתאימה לחצר, גג ומרפסת.</p><p class="tags" data-cms="opt_1_tags" data-multi data-label="מוצר 1: מידות נדרשות">מידות נדרשות: אורך ורוחב · סוג פרופיל · תאורה שקועה (כמות פסי LED) · קירוי: סנפל או סנטף BH</p></div>
+      <div class="opt reveal"><h4 data-cms="opt_2_h4" data-label="מוצר 2: כותרת">פרגולת קו אפס תחתון</h4><p data-cms="opt_2_p" data-multi data-label="מוצר 2: תיאור">פרגולה שהקורה התחתונה שלה מיושרת לקו אחד עם התקרה, בלי בליטה מתחתיה. מתאימה לעיצוב מינימליסטי.</p><p class="tags" data-cms="opt_2_tags" data-multi data-label="מוצר 2: מידות נדרשות">מידות נדרשות: אורך ורוחב · סוג פרופיל · תאורה שקועה · קירוי</p></div>
     </div>
     <div id="p-gate" class="product-explain">
-      <div class="opt reveal"><h4>שערים</h4><p>שער מפרופיל מקור, מעוין (40x20 או 70x20), הייטק אטום מדורג, 20x20 או סטריפים. בוחרים את הדגם בטופס.</p><p class="tags">מידות נדרשות: אורך, רוחב וגובה · מספר שערים · סוג מנעול (רגיל או שבת, עם קודן או בלי, ידית משיכה או רגילה)</p></div>
-      <div id="p-fence" class="opt reveal"><h4>גדרות</h4><p>אותם דגמים כמו בשערים, נמדדים לפי אורך הגדר ולפי גובה.</p><p class="tags">מידות נדרשות: אורך וגובה · סוג דגם · סוג מנעול אם יש שער בגדר</p></div>
+      <div class="opt reveal"><h4 data-cms="opt_3_h4" data-label="מוצר 3: כותרת">שערים</h4><p data-cms="opt_3_p" data-multi data-label="מוצר 3: תיאור">שער מפרופיל מקור, מעוין (40x20 או 70x20), הייטק אטום מדורג, 20x20 או סטריפים. בוחרים את הדגם בטופס.</p><p class="tags" data-cms="opt_3_tags" data-multi data-label="מוצר 3: מידות נדרשות">מידות נדרשות: אורך, רוחב וגובה · מספר שערים · סוג מנעול (רגיל או שבת, עם קודן או בלי, ידית משיכה או רגילה)</p></div>
+      <div id="p-fence" class="opt reveal"><h4 data-cms="opt_4_h4" data-label="מוצר 4: כותרת">גדרות</h4><p data-cms="opt_4_p" data-multi data-label="מוצר 4: תיאור">אותם דגמים כמו בשערים, נמדדים לפי אורך הגדר ולפי גובה.</p><p class="tags" data-cms="opt_4_tags" data-multi data-label="מוצר 4: מידות נדרשות">מידות נדרשות: אורך וגובה · סוג דגם · סוג מנעול אם יש שער בגדר</p></div>
     </div>
     <div id="p-stairs" class="product-explain">
-      <div class="opt reveal"><h4>מדרגות</h4><p>מדרגות מתכת ועץ, לפי המידה והמקום שלכם.</p><p class="tags">מידות נדרשות: אורך, רוחב ומספר שלבים · סוג המדרגה</p></div>
-      <div class="opt reveal"><h4>מעקות</h4><p>מעקות מתכת לאורך מדרגה, מרפסת או גג, לפי המידה שלכם.</p><p class="tags">מידות נדרשות: אורך וגובה · סוג המעקה</p></div>
+      <div class="opt reveal"><h4 data-cms="opt_5_h4" data-label="מוצר 5: כותרת">מדרגות</h4><p data-cms="opt_5_p" data-multi data-label="מוצר 5: תיאור">מדרגות מתכת ועץ, לפי המידה והמקום שלכם.</p><p class="tags" data-cms="opt_5_tags" data-multi data-label="מוצר 5: מידות נדרשות">מידות נדרשות: אורך, רוחב ומספר שלבים · סוג המדרגה</p></div>
+      <div class="opt reveal"><h4 data-cms="opt_6_h4" data-label="מוצר 6: כותרת">מעקות</h4><p data-cms="opt_6_p" data-multi data-label="מוצר 6: תיאור">מעקות מתכת לאורך מדרגה, מרפסת או גג, לפי המידה שלכם.</p><p class="tags" data-cms="opt_6_tags" data-multi data-label="מוצר 6: מידות נדרשות">מידות נדרשות: אורך וגובה · סוג המעקה</p></div>
     </div>
-    <a class="btn primary wide reveal" href="#quote" data-pick="special">בקשה חופשית להצעת מחיר</a>
+    <a data-cms="cat_btn" data-label="כפתור בקשה חופשית" class="btn primary wide reveal" href="#quote" data-pick="special">בקשה חופשית להצעת מחיר</a>
   </div>
 </section>
 
@@ -305,9 +309,9 @@
 <!-- הצעה לפי מידות -->
 <section class="quote" id="quote" aria-labelledby="quoteTitle">
   <div class="wrap">
-    <p class="eyebrow reveal">הצעה לפי מידות</p>
-    <h2 id="quoteTitle" class="reveal">מלאו את המידות, וההצעה נשלחת אלינו לבדיקה</h2>
-    <p class="lead reveal">לא מוצגים כאן מחירים. ההצעה נבדקת אצלנו ונשלחת אליכם בערוץ שבחרתם. בתצוגה מימין תראו שרטוט פשוט של הבקשה.</p>
+    <p data-cms="quote_eyebrow" data-label="תגית הצעה" class="eyebrow reveal">הצעה לפי מידות</p>
+    <h2 data-cms="quote_h2" data-label="כותרת הצעה" id="quoteTitle" class="reveal">מלאו את המידות, וההצעה נשלחת אלינו לבדיקה</h2>
+    <p data-cms="quote_lead" data-multi data-label="טקסט הצעה" class="lead reveal">לא מוצגים כאן מחירים. ההצעה נבדקת אצלנו ונשלחת אליכם בערוץ שבחרתם. בתצוגה מימין תראו שרטוט פשוט של הבקשה.</p>
 
     <div class="quote-grid">
       <form class="q reveal" id="quoteForm" novalidate>
@@ -367,9 +371,9 @@
 <!-- אודות -->
 <section id="about" aria-labelledby="aboutTitle">
   <div class="wrap">
-    <p class="eyebrow reveal">אודות</p>
-    <h2 id="aboutTitle" class="reveal">עבודה מדויקת, מהמידה ועד ההתקנה</h2>
-    <p class="lead reveal">יפרח מתכות בע״מ מייצרת מוצרי מתכת לבית ולעסק: פרגולות, שערים, גדרות ומעקות. הכול נמדד, מתוכנן ומיוצר בהתאם למידות שהלקוח מסר.</p>
+    <p data-cms="about_eyebrow" data-label="תגית אודות" class="eyebrow reveal">אודות</p>
+    <h2 data-cms="about_h2" data-label="כותרת אודות" id="aboutTitle" class="reveal">עבודה מדויקת, מהמידה ועד ההתקנה</h2>
+    <p data-cms="about_lead" data-multi data-label="טקסט אודות" class="lead reveal">יפרח מתכות בע״מ מייצרת מוצרי מתכת לבית ולעסק: פרגולות, שערים, גדרות ומעקות. הכול נמדד, מתוכנן ומיוצר בהתאם למידות שהלקוח מסר.</p>
   </div>
 </section>
 </div>
@@ -379,11 +383,11 @@
   <div class="wrap">
     <div>
       <img src="logo-mark.png" alt="" aria-hidden="true" style="height:56px;width:auto;margin-bottom:.6rem">
-      <p>יפרח מתכות בע״מ</p>
+      <p data-cms="footer_name" data-label="שם העסק בתחתית">יפרח מתכות בע״מ</p>
     </div>
     <div>
-      <p>אימייל: <a href="mailto:ifrachmetals@gmail.com" data-cms-email>ifrachmetals@gmail.com</a></p>
-      <p data-cms-phone-wrap hidden>טלפון: <a href="tel:" dir="ltr" data-cms-phone></a></p>
+      <p>אימייל: <a href="mailto:ifrachmetals@gmail.com" data-cms-email data-cms="contact_email" data-label="אימייל">ifrachmetals@gmail.com</a></p>
+      <p data-cms-phone-wrap hidden>טלפון: <a href="tel:" dir="ltr" data-cms-phone data-cms="contact_phone" data-label="טלפון"></a></p>
     </div>
   </div>
 </footer>
@@ -853,28 +857,44 @@
   });
 })();
 
-// תוכן ניתן לעריכה מדף הניהול. אם אין תוכן שמור, נשארים הטקסטים והתמונות המקוריים בדף.
-(function applySiteContent() {
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const setText = (key, v) => { if (!v) return; document.querySelectorAll('[data-cms="' + key + '"]').forEach(n => { n.textContent = v; }); };
-  const setBg = (sel, url) => { const n = document.querySelector(sel); if (n && url) n.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; };
+// תוכן ניתן לעריכה מדף הניהול. בלי תוכן שמור נשארים הטקסטים והתמונות המקוריים.
+window.ifrachContentReady = (function applySiteContent() {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = u => (typeof u === 'string' && /^https:\/\/[^\s"'()<>]+$/.test(u) ? u : '');
+  const safeColor = c => (typeof c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : '');
+  const setBg = (sel, url) => { const n = document.querySelector(sel); const s = safeUrl(url); if (n && s) n.style.backgroundImage = 'url("' + s + '")'; };
+  window.ifrachCardHtml = function (p) {
+    const img = safeUrl(p.img);
+    const bg = img ? ' style="background-image:url(' + img + ');background-size:cover;background-position:center"' : '';
+    const c1 = safeColor(p.c1) || '#152842';
+    const c2 = safeColor(p.c2) || '#2E3644';
+    return '<figure class="pcard" style="--c1:' + c1 + ';--c2:' + c2 + '"><div class="pimg"' + bg + '></div><figcaption>' + esc(p.cap || '') + '</figcaption></figure>';
+  };
 
-  fetch('/site-content').then(r => (r.ok ? r.json() : null)).then(d => {
+  return fetch('/site-content').then(r => (r.ok ? r.json() : null)).then(d => {
     const v = (d && d.values) || {};
-    if (v.hero_h1) {
-      document.querySelectorAll('[data-cms="hero_h1"]').forEach(n => { n.innerHTML = v.hero_h1.split('\n').map(esc).join('<br>'); });
-    }
-    ['hero_sub', 'pergola_h2', 'pergola_body', 'gate_h2', 'gate_body', 'stairs_h2', 'stairs_body'].forEach(k => setText(k, v[k]));
-    if (v.contact_email) document.querySelectorAll('[data-cms-email]').forEach(a => { a.textContent = v.contact_email; a.href = 'mailto:' + v.contact_email; });
+    document.querySelectorAll('[data-cms]').forEach(n => {
+      const val = v[n.dataset.cms];
+      if (!val) return;
+      if (n.hasAttribute('data-lines')) n.innerHTML = String(val).split('\n').map(esc).join('<br>');
+      else n.textContent = val;
+    });
+    if (v.contact_email) document.querySelectorAll('[data-cms-email]').forEach(a => { a.href = 'mailto:' + v.contact_email; });
     if (v.contact_phone) {
-      const a = document.querySelector('[data-cms-phone]');
-      const w = document.querySelector('[data-cms-phone-wrap]');
-      if (a && w) { a.textContent = v.contact_phone; a.href = 'tel:' + v.contact_phone.replace(/[^\d+]/g, ''); w.hidden = false; }
+      document.querySelectorAll('[data-cms-phone]').forEach(a => { a.href = 'tel:' + v.contact_phone.replace(/[^\d+]/g, ''); });
+      document.querySelectorAll('[data-cms-phone-wrap]').forEach(w => { w.hidden = false; });
     }
     setBg('#heroScene', v.img_hero);
     setBg('.layer[data-i="0"]', v.img_pergola);
     setBg('.layer[data-i="1"]', v.img_fence);
     setBg('.layer[data-i="2"]', v.img_stairs);
+    if (v.projects) {
+      try {
+        const list = JSON.parse(v.projects);
+        const track = document.getElementById('dragTrack');
+        if (track && Array.isArray(list) && list.length) track.innerHTML = list.map(p => window.ifrachCardHtml(p)).join('');
+      } catch (e) { /* תוכן לא תקין: נשארים הפרויקטים המקוריים */ }
+    }
   }).catch(() => {});
 })();
 
@@ -884,12 +904,14 @@
   const token = sessionStorage.getItem('ifrachAdminToken') || '';
   if (!token) return;
   const auth = { Authorization: 'Bearer ' + token };
-
-  // בדיקה בשרת שהאסימון עדיין תקף. אם לא, המצב לא נפתח.
-  fetch('/admin/api/content', { headers: auth }).then(r => { if (r.ok) start(); }).catch(() => {});
+  const check = fetch('/admin/api/content', { headers: auth });
+  Promise.all([window.ifrachContentReady, check]).then(([, r]) => { if (r && r.ok) start(); }).catch(() => {});
 
   function start() {
-    document.documentElement.classList.add('cms-on');
+    document.body.classList.add('cms-on');
+    const mk = (text, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; if (cls) b.className = cls; return b; };
+
+    // ---- סרגל תחתון ----
     const bar = document.createElement('div');
     bar.className = 'cms-bar';
     bar.setAttribute('role', 'region');
@@ -897,31 +919,20 @@
     const msg = document.createElement('span');
     msg.className = 'cms-msg';
     msg.textContent = 'מצב עריכה: לחצו על העיפרון ליד מה שרוצים לשנות.';
-    const saveBtn = mk('button', 'שמירה');
-    const cancelBtn = mk('button', 'ביטול', 'ghost');
-    const exitBtn = mk('button', 'יציאה', 'ghost');
-    const adminLink = mk('button', 'לניהול', 'ghost');
+    const saveBtn = mk('שמירה');
+    const cancelBtn = mk('ביטול', 'ghost');
+    const adminBtn = mk('לניהול', 'ghost');
+    const exitBtn = mk('יציאה', 'ghost');
     saveBtn.hidden = cancelBtn.hidden = true;
-    bar.append(msg, saveBtn, cancelBtn, adminLink, exitBtn);
+    bar.append(msg, saveBtn, cancelBtn, adminBtn, exitBtn);
     document.body.appendChild(bar);
-    adminLink.addEventListener('click', () => { location.href = '/admin.html#site'; });
+    const setMsg = t => { msg.textContent = t; };
+    adminBtn.addEventListener('click', () => { location.href = '/admin.html#site'; });
     exitBtn.addEventListener('click', () => { location.href = '/'; });
+    document.querySelectorAll('[data-cms-phone-wrap]').forEach(w => { w.hidden = false; });
 
-    function mk(tag, text, cls) {
-      const b = document.createElement(tag);
-      b.type = 'button';
-      b.textContent = text;
-      if (cls) b.className = cls;
-      return b;
-    }
-    function setMsg(t) { msg.textContent = t; }
-
-    async function saveKey(key, value) {
-      const r = await fetch('/admin/api/content', {
-        method: 'POST',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, auth),
-        body: JSON.stringify({ [key]: value })
-      });
+    async function saveFields(obj) {
+      const r = await fetch('/admin/api/content', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth), body: JSON.stringify(obj) });
       const d = await r.json().catch(() => ({}));
       if (r.status === 401) throw new Error('הכניסה פגה. היכנסו שוב לניהול.');
       if (!r.ok) throw new Error(d.error || 'שגיאה');
@@ -941,52 +952,35 @@
       let v = a.el.innerText.trim();
       if (!a.multi) v = v.replace(/\s*\n\s*/g, ' ');
       setMsg('שומר...');
-      saveKey(a.key, v).then(() => {
-        if (a.key === 'contact_email') { a.el.href = 'mailto:' + v; }
-        if (a.key === 'contact_phone') { a.el.href = 'tel:' + v.replace(/[^\d+]/g, ''); }
+      saveFields({ [a.key]: v }).then(() => {
+        if (a.key === 'contact_email') a.el.href = 'mailto:' + v;
+        if (a.key === 'contact_phone') a.el.href = 'tel:' + v.replace(/[^\d+]/g, '');
         setMsg('נשמר. רעננו את הדף כדי לראות את השינוי בכל האתר.');
       }).catch(e => setMsg('השמירה נכשלה: ' + e.message));
     }
     saveBtn.addEventListener('click', () => finish(true));
     cancelBtn.addEventListener('click', () => finish(false));
-
-    function beginText(t) {
-      if (active) finish(false);
-      active = { el: t.el, key: t.key, multi: t.multi, orig: t.el.innerHTML, pen: t.pen };
-      t.el.contentEditable = 'true';
-      t.el.classList.add('cms-editing');
-      t.pen.style.display = 'none';
-      saveBtn.hidden = cancelBtn.hidden = false;
-      setMsg('עריכה: ' + t.label + '. Enter לשמירה (בשורה אחת), Esc לביטול.');
-      t.el.focus();
-    }
     document.addEventListener('keydown', e => {
       if (!active) return;
       if (e.key === 'Escape') { e.preventDefault(); finish(false); }
       else if (e.key === 'Enter' && !active.multi) { e.preventDefault(); finish(true); }
     });
-
-    const texts = [
-      { sel: '[data-cms="hero_h1"]', key: 'hero_h1', label: 'כותרת ראשית', multi: true },
-      { sel: '[data-cms="hero_sub"]', key: 'hero_sub', label: 'תת-כותרת' },
-      { sel: '[data-cms="pergola_h2"]', key: 'pergola_h2', label: 'כותרת פרגולות' },
-      { sel: '[data-cms="pergola_body"]', key: 'pergola_body', label: 'תיאור פרגולות', multi: true },
-      { sel: '[data-cms="gate_h2"]', key: 'gate_h2', label: 'כותרת שערים וגדרות' },
-      { sel: '[data-cms="gate_body"]', key: 'gate_body', label: 'תיאור שערים וגדרות', multi: true },
-      { sel: '[data-cms="stairs_h2"]', key: 'stairs_h2', label: 'כותרת מדרגות ומעקות' },
-      { sel: '[data-cms="stairs_body"]', key: 'stairs_body', label: 'תיאור מדרגות ומעקות', multi: true },
-      { sel: '[data-cms-email]', key: 'contact_email', label: 'אימייל' },
-      { sel: '[data-cms-phone]', key: 'contact_phone', label: 'טלפון', pre: () => { document.querySelector('[data-cms-phone-wrap]').hidden = false; } }
-    ];
-    texts.forEach(t => {
-      const el = document.querySelector(t.sel);
-      if (!el) return;
-      if (t.pre) t.pre();
-      const pen = mk('button', '✎');
-      pen.className = 'cms-pen';
-      pen.title = 'עריכת ' + t.label;
-      pen.setAttribute('aria-label', 'עריכת ' + t.label);
-      pen.addEventListener('click', e => { e.preventDefault(); beginText({ el, key: t.key, label: t.label, multi: !!t.multi, pen }); });
+    function beginText(el, pen) {
+      if (active) finish(false);
+      active = { el, key: el.dataset.cms, label: el.dataset.label || 'טקסט', multi: el.hasAttribute('data-multi'), orig: el.innerHTML, pen };
+      el.contentEditable = 'true';
+      el.classList.add('cms-editing');
+      pen.style.display = 'none';
+      saveBtn.hidden = cancelBtn.hidden = false;
+      setMsg('עריכה: ' + active.label + '. Enter לשמירה (בשורה אחת), Esc לביטול.');
+      el.focus();
+    }
+    document.querySelectorAll('[data-cms]').forEach(el => {
+      const label = el.dataset.label || 'טקסט';
+      const pen = mk('✎', 'cms-pen');
+      pen.title = 'עריכת ' + label;
+      pen.setAttribute('aria-label', 'עריכת ' + label);
+      pen.addEventListener('click', e => { e.preventDefault(); beginText(el, pen); });
       el.insertAdjacentElement('afterend', pen);
     });
 
@@ -1011,51 +1005,110 @@
         img.src = url;
       });
     }
-    async function replaceImage(slot, target) {
+    function pickFile(cb) {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/jpeg,image/png,image/webp';
-      input.onchange = async () => {
-        const f = input.files[0];
-        if (!f) return;
-        setMsg('מעלה תמונה...');
-        try {
-          const blob = await shrink(f, 2000);
-          const r = await fetch('/admin/api/upload?slot=' + encodeURIComponent(slot), {
-            method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'image/jpeg' }, auth),
-            body: blob
-          });
-          const d = await r.json().catch(() => ({}));
-          if (r.status === 401) throw new Error('הכניסה פגה. היכנסו שוב לניהול.');
-          if (!r.ok) throw new Error(d.error || 'שגיאה');
-          target.style.backgroundImage = 'url("' + d.url.replace(/"/g, '%22') + '")';
-          setMsg('התמונה הוחלפה.');
-        } catch (e) {
-          setMsg('ההעלאה נכשלה: ' + e.message);
-        }
-      };
+      input.onchange = () => { if (input.files[0]) cb(input.files[0]); };
       input.click();
     }
-    const images = [
-      { slot: 'hero', host: document.querySelector('.hero'), bg: document.querySelector('#heroScene'), label: 'רקע הדף הראשי' },
-      { slot: 'pergola', host: document.querySelector('.layer[data-i="0"]'), bg: document.querySelector('.layer[data-i="0"]'), label: 'תמונת פרגולות' },
-      { slot: 'fence', host: document.querySelector('.layer[data-i="1"]'), bg: document.querySelector('.layer[data-i="1"]'), label: 'תמונת שערים וגדרות' },
-      { slot: 'stairs', host: document.querySelector('.layer[data-i="2"]'), bg: document.querySelector('.layer[data-i="2"]'), label: 'תמונת מדרגות ומעקות' }
-    ];
-    images.forEach(im => {
-      if (!im.host || !im.bg) return;
-      const pen = mk('button', '✎ החלפת תמונה');
-      pen.className = 'cms-pen abs';
-      pen.style.width = 'auto';
-      pen.style.padding = '0 12px';
-      pen.style.height = '36px';
-      pen.style.borderRadius = '18px';
+    async function uploadFile(slot, file) {
+      setMsg('מעלה תמונה...');
+      const blob = await shrink(file, 2000);
+      const r = await fetch('/admin/api/upload?slot=' + encodeURIComponent(slot), { method: 'POST', headers: Object.assign({ 'Content-Type': 'image/jpeg' }, auth), body: blob });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) throw new Error('הכניסה פגה. היכנסו שוב לניהול.');
+      if (!r.ok) throw new Error(d.error || 'שגיאה');
+      return d.url;
+    }
+    [
+      { slot: 'hero', bg: '#heroScene', host: '.hero', label: 'רקע הדף הראשי' },
+      { slot: 'pergola', bg: '.layer[data-i="0"]', host: '.layer[data-i="0"]', label: 'תמונת פרגולות' },
+      { slot: 'fence', bg: '.layer[data-i="1"]', host: '.layer[data-i="1"]', label: 'תמונת שערים וגדרות' },
+      { slot: 'stairs', bg: '.layer[data-i="2"]', host: '.layer[data-i="2"]', label: 'תמונת מדרגות ומעקות' }
+    ].forEach(im => {
+      const host = document.querySelector(im.host);
+      const bgEl = document.querySelector(im.bg);
+      if (!host || !bgEl) return;
+      const pen = mk('✎ החלפת תמונה', 'cms-pen abs');
       pen.title = 'החלפת ' + im.label;
-      pen.setAttribute('aria-label', 'החלפת ' + im.label);
-      pen.addEventListener('click', e => { e.preventDefault(); replaceImage(im.slot, im.bg); });
-      im.host.appendChild(pen);
+      pen.addEventListener('click', e => {
+        e.preventDefault();
+        pickFile(async f => {
+          try {
+            const url = await uploadFile(im.slot, f);
+            bgEl.style.backgroundImage = 'url("' + url + '")';
+            setMsg('התמונה הוחלפה. רעננו את הדף כדי לראות אותה בכל האתר.');
+          } catch (err) { setMsg('ההעלאה נכשלה: ' + err.message); }
+        });
+      });
+      host.appendChild(pen);
     });
+
+    // ---- פרויקטים: כותרת, תמונה, מחיקה והוספה ----
+    const track = document.getElementById('dragTrack');
+    if (!track) return;
+    let projList = Array.from(track.querySelectorAll('.pcard')).map(f => {
+      const m = /url\(["']?([^"')]+)["']?\)/.exec(f.querySelector('.pimg').style.backgroundImage || '');
+      return { c1: f.style.getPropertyValue('--c1').trim(), c2: f.style.getPropertyValue('--c2').trim(), img: m ? m[1] : '', cap: f.querySelector('figcaption').textContent.trim() };
+    });
+    function renderTrack() {
+      track.innerHTML = projList.map(p => window.ifrachCardHtml(p)).join('');
+      track.querySelectorAll('.pcard').forEach(f => {
+        const tools = document.createElement('div');
+        tools.className = 'cms-pc';
+        tools.innerHTML = '<button type="button" data-pc="cap">✎ כותרת</button><button type="button" data-pc="img">🖼 תמונה</button><button type="button" data-pc="del">🗑 מחיקה</button>';
+        f.appendChild(tools);
+      });
+    }
+    async function persistProjects(okMsg) {
+      setMsg('שומר...');
+      try { await saveFields({ projects: JSON.stringify(projList) }); setMsg(okMsg); }
+      catch (e) { setMsg('השמירה נכשלה: ' + e.message); }
+    }
+    renderTrack();
+    track.addEventListener('click', e => {
+      const b = e.target.closest('[data-pc]');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const i = Array.from(track.querySelectorAll('.pcard')).indexOf(b.closest('.pcard'));
+      if (i < 0 || !projList[i]) return;
+      const action = b.dataset.pc;
+      if (action === 'cap') {
+        const v = window.prompt('כותרת הפרויקט', projList[i].cap);
+        if (v === null) return;
+        projList[i].cap = v.trim().slice(0, 120);
+        renderTrack();
+        persistProjects('הכותרת נשמרה.');
+      } else if (action === 'del') {
+        if (!window.confirm('למחוק את הפרויקט מהגלריה?')) return;
+        projList.splice(i, 1);
+        renderTrack();
+        persistProjects('הפרויקט נמחק.');
+      } else if (action === 'img') {
+        pickFile(async f => {
+          try {
+            projList[i].img = await uploadFile('proj', f);
+            renderTrack();
+            await persistProjects('התמונה הוחלפה.');
+          } catch (err) { setMsg('ההעלאה נכשלה: ' + err.message); }
+        });
+      }
+    });
+    const addBtn = mk('+ הוספת פרויקט', 'ghost');
+    addBtn.style.marginTop = '14px';
+    track.insertAdjacentElement('afterend', addBtn);
+    addBtn.addEventListener('click', () => pickFile(async f => {
+      const cap = window.prompt('כותרת לפרויקט החדש', 'פרויקט חדש');
+      if (cap === null) return;
+      try {
+        const url = await uploadFile('proj', f);
+        projList.push({ c1: '#152842', c2: '#2E3644', img: url, cap: cap.trim().slice(0, 120) });
+        renderTrack();
+        await persistProjects('הפרויקט נוסף.');
+      } catch (err) { setMsg('ההעלאה נכשלה: ' + err.message); }
+    }));
   }
 })();
 </script>
