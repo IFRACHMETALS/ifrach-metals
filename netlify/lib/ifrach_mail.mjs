@@ -107,7 +107,13 @@ export function quoteText(q) {
     q.details ? '\nפרטים:\n' + q.details : ''
   ].join('\n');
 }
-
+// שם הקובץ: "הצעת מחיר מספר X - שם הלקוח.pdf". שומרים רק אותיות, ספרות, רווחים, נקודה, מקף וקו תחתון
+const safeName = s => String(s ?? '').replace(/[^\p{L}\p{N} .\-_]/gu, '').replace(/\s+/g, ' ').trim();
+function pdfFileName(q) {
+  const num = q.number != null ? 'מספר ' + q.number : q.id;
+  const name = safeName(q.customer?.name);
+  return 'הצעת מחיר ' + num + (name ? ' - ' + name : '') + '.pdf';
+}
 // שולח את המייל לבעל העסק. זורק שגיאה אם Resend החזיר תשובה לא תקינה, כדי שייכתב ביומן.
 export async function sendOwnerEmail(q) {
   if (!mailConfigured()) {
@@ -118,7 +124,7 @@ export async function sendOwnerEmail(q) {
   let attachments;
   try {
     const pdf = await buildQuotePdf(q);
-    attachments = [{ filename: 'quote-' + q.id + '.pdf', content: pdf.toString('base64') }];
+        attachments = [{ filename: pdfFileName(q), content: pdf.toString('base64') }];
   } catch (err) {
     console.error('יצירת PDF נכשלה להצעה ' + q.id, err);
   }
