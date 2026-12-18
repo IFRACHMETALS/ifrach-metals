@@ -187,6 +187,14 @@
     *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     .reveal{opacity:1;transform:none}
   }
+  /* מצב עריכה: מופיע רק למנהל מחובר ורק עם ?edit=1 */
+  .cms-pen{z-index:50;width:36px;height:36px;border-radius:50%;border:1px solid var(--blue);background:var(--navy);color:var(--white);font-weight:700;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4);margin-inline-start:.6rem;vertical-align:middle}
+  .cms-pen.abs{position:absolute;top:18px;inset-inline-end:18px;margin:0}
+  .cms-editing{outline:2px dashed var(--blue);outline-offset:8px;border-radius:4px}
+  .cms-bar{position:fixed;bottom:16px;inset-inline-end:16px;z-index:70;background:var(--charcoal);border:1px solid var(--blue);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--white);font-size:14px;max-width:calc(100vw - 32px)}
+  .cms-bar button{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit}
+  .cms-bar button.ghost{background:transparent;border:1px solid var(--line)}
+  .cms-bar .cms-msg{color:var(--silver);min-width:120px}
 </style>
 </head>
 <body>
@@ -868,6 +876,187 @@
     setBg('.layer[data-i="1"]', v.img_fence);
     setBg('.layer[data-i="2"]', v.img_stairs);
   }).catch(() => {});
+})();
+
+// מצב עריכה באתר. נפתח רק אם יש כניסה תקפה לניהול באותה לשונית, ורק עם ?edit=1.
+(function siteEditMode() {
+  if (new URLSearchParams(location.search).get('edit') !== '1') return;
+  const token = sessionStorage.getItem('ifrachAdminToken') || '';
+  if (!token) return;
+  const auth = { Authorization: 'Bearer ' + token };
+
+  // בדיקה בשרת שהאסימון עדיין תקף. אם לא, המצב לא נפתח.
+  fetch('/admin/api/content', { headers: auth }).then(r => { if (r.ok) start(); }).catch(() => {});
+
+  function start() {
+    document.documentElement.classList.add('cms-on');
+    const bar = document.createElement('div');
+    bar.className = 'cms-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'מצב עריכה');
+    const msg = document.createElement('span');
+    msg.className = 'cms-msg';
+    msg.textContent = 'מצב עריכה: לחצו על העיפרון ליד מה שרוצים לשנות.';
+    const saveBtn = mk('button', 'שמירה');
+    const cancelBtn = mk('button', 'ביטול', 'ghost');
+    const exitBtn = mk('button', 'יציאה', 'ghost');
+    const adminLink = mk('button', 'לניהול', 'ghost');
+    saveBtn.hidden = cancelBtn.hidden = true;
+    bar.append(msg, saveBtn, cancelBtn, adminLink, exitBtn);
+    document.body.appendChild(bar);
+    adminLink.addEventListener('click', () => { location.href = '/admin.html#site'; });
+    exitBtn.addEventListener('click', () => { location.href = '/'; });
+
+    function mk(tag, text, cls) {
+      const b = document.createElement(tag);
+      b.type = 'button';
+      b.textContent = text;
+      if (cls) b.className = cls;
+      return b;
+    }
+    function setMsg(t) { msg.textContent = t; }
+
+    async function saveKey(key, value) {
+      const r = await fetch('/admin/api/content', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, auth),
+        body: JSON.stringify({ [key]: value })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) throw new Error('הכניסה פגה. היכנסו שוב לניהול.');
+      if (!r.ok) throw new Error(d.error || 'שגיאה');
+    }
+
+    // ---- טקסטים ----
+    let active = null;
+    function finish(save) {
+      if (!active) return;
+      const a = active;
+      active = null;
+      a.el.contentEditable = 'false';
+      a.el.classList.remove('cms-editing');
+      a.pen.style.display = '';
+      saveBtn.hidden = cancelBtn.hidden = true;
+      if (!save) { a.el.innerHTML = a.orig; setMsg('בוטל.'); return; }
+      let v = a.el.innerText.trim();
+      if (!a.multi) v = v.replace(/\s*\n\s*/g, ' ');
+      setMsg('שומר...');
+      saveKey(a.key, v).then(() => {
+        if (a.key === 'contact_email') { a.el.href = 'mailto:' + v; }
+        if (a.key === 'contact_phone') { a.el.href = 'tel:' + v.replace(/[^\d+]/g, ''); }
+        setMsg('נשמר. רעננו את הדף כדי לראות את השינוי בכל האתר.');
+      }).catch(e => setMsg('השמירה נכשלה: ' + e.message));
+    }
+    saveBtn.addEventListener('click', () => finish(true));
+    cancelBtn.addEventListener('click', () => finish(false));
+
+    function beginText(t) {
+      if (active) finish(false);
+      active = { el: t.el, key: t.key, multi: t.multi, orig: t.el.innerHTML, pen: t.pen };
+      t.el.contentEditable = 'true';
+      t.el.classList.add('cms-editing');
+      t.pen.style.display = 'none';
+      saveBtn.hidden = cancelBtn.hidden = false;
+      setMsg('עריכה: ' + t.label + '. Enter לשמירה (בשורה אחת), Esc לביטול.');
+      t.el.focus();
+    }
+    document.addEventListener('keydown', e => {
+      if (!active) return;
+      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      else if (e.key === 'Enter' && !active.multi) { e.preventDefault(); finish(true); }
+    });
+
+    const texts = [
+      { sel: '[data-cms="hero_h1"]', key: 'hero_h1', label: 'כותרת ראשית', multi: true },
+      { sel: '[data-cms="hero_sub"]', key: 'hero_sub', label: 'תת-כותרת' },
+      { sel: '[data-cms="pergola_h2"]', key: 'pergola_h2', label: 'כותרת פרגולות' },
+      { sel: '[data-cms="pergola_body"]', key: 'pergola_body', label: 'תיאור פרגולות', multi: true },
+      { sel: '[data-cms="gate_h2"]', key: 'gate_h2', label: 'כותרת שערים וגדרות' },
+      { sel: '[data-cms="gate_body"]', key: 'gate_body', label: 'תיאור שערים וגדרות', multi: true },
+      { sel: '[data-cms="stairs_h2"]', key: 'stairs_h2', label: 'כותרת מדרגות ומעקות' },
+      { sel: '[data-cms="stairs_body"]', key: 'stairs_body', label: 'תיאור מדרגות ומעקות', multi: true },
+      { sel: '[data-cms-email]', key: 'contact_email', label: 'אימייל' },
+      { sel: '[data-cms-phone]', key: 'contact_phone', label: 'טלפון', pre: () => { document.querySelector('[data-cms-phone-wrap]').hidden = false; } }
+    ];
+    texts.forEach(t => {
+      const el = document.querySelector(t.sel);
+      if (!el) return;
+      if (t.pre) t.pre();
+      const pen = mk('button', '✎');
+      pen.className = 'cms-pen';
+      pen.title = 'עריכת ' + t.label;
+      pen.setAttribute('aria-label', 'עריכת ' + t.label);
+      pen.addEventListener('click', e => { e.preventDefault(); beginText({ el, key: t.key, label: t.label, multi: !!t.multi, pen }); });
+      el.insertAdjacentElement('afterend', pen);
+    });
+
+    // ---- תמונות ----
+    function shrink(file, maxW) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('לא ניתן לקרוא את התמונה')); };
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.naturalWidth);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * scale);
+          c.height = Math.round(img.naturalHeight * scale);
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(b => (b ? resolve(b) : reject(new Error('הקטנת התמונה נכשלה'))), 'image/jpeg', 0.86);
+        };
+        img.src = url;
+      });
+    }
+    async function replaceImage(slot, target) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/jpeg,image/png,image/webp';
+      input.onchange = async () => {
+        const f = input.files[0];
+        if (!f) return;
+        setMsg('מעלה תמונה...');
+        try {
+          const blob = await shrink(f, 2000);
+          const r = await fetch('/admin/api/upload?slot=' + encodeURIComponent(slot), {
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'image/jpeg' }, auth),
+            body: blob
+          });
+          const d = await r.json().catch(() => ({}));
+          if (r.status === 401) throw new Error('הכניסה פגה. היכנסו שוב לניהול.');
+          if (!r.ok) throw new Error(d.error || 'שגיאה');
+          target.style.backgroundImage = 'url("' + d.url.replace(/"/g, '%22') + '")';
+          setMsg('התמונה הוחלפה.');
+        } catch (e) {
+          setMsg('ההעלאה נכשלה: ' + e.message);
+        }
+      };
+      input.click();
+    }
+    const images = [
+      { slot: 'hero', host: document.querySelector('.hero'), bg: document.querySelector('#heroScene'), label: 'רקע הדף הראשי' },
+      { slot: 'pergola', host: document.querySelector('.layer[data-i="0"]'), bg: document.querySelector('.layer[data-i="0"]'), label: 'תמונת פרגולות' },
+      { slot: 'fence', host: document.querySelector('.layer[data-i="1"]'), bg: document.querySelector('.layer[data-i="1"]'), label: 'תמונת שערים וגדרות' },
+      { slot: 'stairs', host: document.querySelector('.layer[data-i="2"]'), bg: document.querySelector('.layer[data-i="2"]'), label: 'תמונת מדרגות ומעקות' }
+    ];
+    images.forEach(im => {
+      if (!im.host || !im.bg) return;
+      const pen = mk('button', '✎ החלפת תמונה');
+      pen.className = 'cms-pen abs';
+      pen.style.width = 'auto';
+      pen.style.padding = '0 12px';
+      pen.style.height = '36px';
+      pen.style.borderRadius = '18px';
+      pen.title = 'החלפת ' + im.label;
+      pen.setAttribute('aria-label', 'החלפת ' + im.label);
+      pen.addEventListener('click', e => { e.preventDefault(); replaceImage(im.slot, im.bg); });
+      im.host.appendChild(pen);
+    });
+  }
 })();
 </script>
 </body>
