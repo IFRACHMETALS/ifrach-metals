@@ -188,3 +188,14 @@ export async function clearAttempt(ip) {
   });
   await check(r, 'clear attempt');
 }
+
+// מחזיר כמה הצעות כבר נשמרו. משמש למספור ההצעה החדשה (מתחיל מ-0)
+export async function countQuotes() {
+  const r = await sb(`${enc(T_QUOTES)}?select=${enc('מזהה')}&limit=1`, {
+    headers: { Prefer: 'count=exact' }
+  });
+  await check(r, 'count quotes');
+  const range = r.headers.get('content-range') || '';
+  const total = Number(range.split('/')[1]);
+  return Number.isFinite(total) ? total : 0;
+}
