@@ -955,6 +955,9 @@ window.ifrachContentReady = (function applySiteContent() {
       saveFields({ [a.key]: v }).then(() => {
         if (a.key === 'contact_email') a.el.href = 'mailto:' + v;
         if (a.key === 'contact_phone') a.el.href = 'tel:' + v.replace(/[^\d+]/g, '');
+        if (!a.el.hasAttribute('data-lines')) {
+          document.querySelectorAll('[data-cms="' + a.key + '"]').forEach(n => { if (n !== a.el) n.textContent = v; });
+        }
         setMsg('נשמר. רעננו את הדף כדי לראות את השינוי בכל האתר.');
       }).catch(e => setMsg('השמירה נכשלה: ' + e.message));
     }
@@ -975,14 +978,23 @@ window.ifrachContentReady = (function applySiteContent() {
       setMsg('עריכה: ' + active.label + '. Enter לשמירה (בשורה אחת), Esc לביטול.');
       el.focus();
     }
-    document.querySelectorAll('[data-cms]').forEach(el => {
-      const label = el.dataset.label || 'טקסט';
-      const pen = mk('✎', 'cms-pen');
-      pen.title = 'עריכת ' + label;
-      pen.setAttribute('aria-label', 'עריכת ' + label);
-      pen.addEventListener('click', e => { e.preventDefault(); beginText(el, pen); });
-      el.insertAdjacentElement('afterend', pen);
-    });
+    function addTextPens(root) {
+      // עיפרונים שהועתקו עם חלון המידע לא פעילים, לכן מסירים אותם ויוצרים חדשים
+      root.querySelectorAll('.cms-pen').forEach(p => p.remove());
+      root.querySelectorAll('[data-cms]').forEach(el => {
+        const label = el.dataset.label || 'טקסט';
+        const pen = mk('✎', 'cms-pen');
+        pen.title = 'עריכת ' + label;
+        pen.setAttribute('aria-label', 'עריכת ' + label);
+        pen.addEventListener('click', e => { e.preventDefault(); beginText(el, pen); });
+        el.insertAdjacentElement('afterend', pen);
+      });
+    }
+    addTextPens(document);
+    // חלון המידע נבנה מחדש בכל פתיחה, לכן מוסיפים לו עיפרונים בכל פעם
+    const infoBody = document.getElementById('infoBody');
+    const allPensThere = root => Array.from(root.querySelectorAll('[data-cms]')).every(el => el.nextElementSibling && el.nextElementSibling.classList.contains('cms-pen'));
+    if (infoBody) new MutationObserver(() => { if (!allPensThere(infoBody)) addTextPens(infoBody); }).observe(infoBody, { childList: true, subtree: true });
 
     // ---- תמונות ----
     function shrink(file, maxW) {
@@ -1038,7 +1050,8 @@ window.ifrachContentReady = (function applySiteContent() {
           try {
             const url = await uploadFile(im.slot, f);
             bgEl.style.backgroundImage = 'url("' + url + '")';
-            setMsg('התמונה הוחלפה. רעננו את הדף כדי לראות אותה בכל האתר.');
+            setMsg('התמונה נשמרה. טוען את האתר מחדש...');
+            setTimeout(() => location.reload(), 800);
           } catch (err) { setMsg('ההעלאה נכשלה: ' + err.message); }
         });
       });
