@@ -6,6 +6,8 @@
 //   QUOTE_EMAIL_TO   לאן נשלחות ההצעות (ברירת מחדל: ifrachmetals@gmail.com)
 // אם המשתנים לא מוגדרים, המייל לא נשלח והשרת ממשיך לעבוד.
 
+import { buildQuotePdf } from './quote_pdf.mjs';
+
 const KEY = process.env.RESEND_API_KEY || '';
 const FROM = process.env.RESEND_FROM || '';
 const TO = process.env.QUOTE_EMAIL_TO || 'ifrachmetals@gmail.com';
@@ -112,6 +114,14 @@ export async function sendOwnerEmail(q) {
     console.log('Resend לא מוגדר: המייל להצעה ' + q.id + ' לא נשלח');
     return;
   }
+  // PDF מעוצב מצורף. אם היצירה נכשלת, המייל נשלח בלי קובץ, והבקשה כבר שמורה בכל מקרה
+  let attachments;
+  try {
+    const pdf = await buildQuotePdf(q);
+    attachments = [{ filename: 'quote-' + q.id + '.pdf', content: pdf.toString('base64') }];
+  } catch (err) {
+    console.error('יצירת PDF נכשלה להצעה ' + q.id, err);
+  }
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
@@ -121,7 +131,8 @@ export async function sendOwnerEmail(q) {
       reply_to: q.customer?.email || undefined,
       subject: 'בקשת הצעת מחיר #' + q.id + ' · ' + (q.customer?.name || ''),
       html: quoteHtml(q),
-      text: quoteText(q)
+      text: quoteText(q),
+      attachments
     })
   });
   if (!r.ok) throw new Error('Resend failed: ' + r.status + ' ' + await r.text());
