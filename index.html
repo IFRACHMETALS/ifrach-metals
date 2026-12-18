@@ -929,7 +929,11 @@ window.ifrachContentReady = (function applySiteContent() {
     // חלון המידע פתוח בשכבה עליונה, ולכן סרגל השמירה מועבר אליו כשהוא נפתח, אחרת הכפתורים מוסתרים מאחוריו
     const infoDlg = document.getElementById('infoDlg');
     if (infoDlg) {
-      document.querySelectorAll('.info-btn').forEach(b => b.addEventListener('click', () => { infoDlg.appendChild(bar); }));
+      // החלון מקבל תוכן חדש בכל פתיחה. העיפרונים שהועתקו מהדף לא פעילים, לכן יוצרים אותם מחדש
+      document.querySelectorAll('.info-btn').forEach(b => b.addEventListener('click', () => {
+        infoDlg.appendChild(bar);
+        addTextPens(document.getElementById('infoBody'));
+      }));
       infoDlg.addEventListener('close', () => { document.body.appendChild(bar); });
     }
     const setMsg = t => { msg.textContent = t; };
@@ -998,9 +1002,6 @@ window.ifrachContentReady = (function applySiteContent() {
     }
     addTextPens(document);
     // חלון המידע נבנה מחדש בכל פתיחה, לכן מוסיפים לו עיפרונים בכל פעם
-    const infoBody = document.getElementById('infoBody');
-    const allPensThere = root => Array.from(root.querySelectorAll('[data-cms]')).every(el => el.nextElementSibling && el.nextElementSibling.classList.contains('cms-pen'));
-    if (infoBody) new MutationObserver(() => { if (!allPensThere(infoBody)) addTextPens(infoBody); }).observe(infoBody, { childList: true, subtree: true });
 
     // ---- תמונות ----
     function shrink(file, maxW) {
