@@ -75,7 +75,7 @@
           <b>תמחור</b>
           <small>תעריפים לחישוב הערכה אוטומטית</small>
         </button>
-        <button class="tile" type="button" data-go="site">
+        <button class="tile" type="button" data-href="/?edit=1">
           <span class="ico">✎</span>
           <b>עריכת האתר</b>
           <small>טקסטים, תמונות ופרטי קשר באתר הראשי</small>
@@ -190,6 +190,8 @@
     if (name === 'site' && token) loadSiteEditor().catch(() => {});
   }
   document.addEventListener('click', e => {
+    const h = e.target.closest('[data-href]');
+    if (h) { location.href = h.dataset.href; return; } // עריכת האתר: פותחים ישר את האתר במצב עריכה, באותה לשונית
     const b = e.target.closest('[data-go]');
     if (!b || b.getAttribute('aria-disabled') === 'true') return;
     show(b.dataset.go);

@@ -937,7 +937,7 @@ window.ifrachContentReady = (function applySiteContent() {
       infoDlg.addEventListener('close', () => { document.body.appendChild(bar); });
     }
     const setMsg = t => { msg.textContent = t; };
-    adminBtn.addEventListener('click', () => { location.href = '/admin.html#site'; });
+    adminBtn.addEventListener('click', () => { location.href = '/admin.html'; });
     exitBtn.addEventListener('click', () => { location.href = '/'; });
     document.querySelectorAll('[data-cms-phone-wrap]').forEach(w => { w.hidden = false; });
 
