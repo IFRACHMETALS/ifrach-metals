@@ -22,7 +22,7 @@ export default async (req) => {
 
   try {
     const url = await uploadImage(slot, bytes, mime);
-    await saveContent({ ['img_' + slot]: url });
+    if (slot !== 'proj') await saveContent({ ['img_' + slot]: url });
     return json({ ok: true, url });
   } catch (err) {
     console.error('העלאת תמונה נכשלה', err);
