@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@sparticuz/chromium": "^138.0.0",
-    "puppeteer-core": "^24.0.0"
+    "pdfkit": "^0.21.0"
   }
 }
