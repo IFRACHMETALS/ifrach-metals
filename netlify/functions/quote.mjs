@@ -1,6 +1,6 @@
 // קבלת בקשת הצעת מחיר מהאתר: /ifrach-quote
 import crypto from 'node:crypto';
-import { saveQuote } from '../lib/ifrach_store.mjs';
+import { saveQuote, countQuotes } from '../lib/ifrach_store.mjs';
 import { sendOwnerEmail } from '../lib/ifrach_mail.mjs';
 import { validateQuote, readBody, json, clean, HttpError } from '../lib/quote_logic.mjs';
 
@@ -22,6 +22,8 @@ export default async (req) => {
       message: '',
       ...data
     };
+       // מספר ההצעה לפי הסדר, מתחיל מ-0. אם הספירה נכשלה, ההצעה נשמרת בלי מספר
+    try { q.number = await countQuotes(); } catch (err) { console.error('ספירת הצעות נכשלה', err); }
     await saveQuote(q);
     // מייל לבעל העסק. כשל במייל לא מבטל את הבקשה, שכבר נשמרה
     try { await sendOwnerEmail(q); } catch (err) { console.error('מייל לבעל העסק נכשל', err); }
