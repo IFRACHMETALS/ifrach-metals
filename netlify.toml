@@ -15,3 +15,7 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+# הדפדפן של ה-PDF נטען כמודול חיצוני, כדי שהקבצים הבינאריים שלו יגיעו לשרת כמו שצריך
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "puppeteer-core"]
