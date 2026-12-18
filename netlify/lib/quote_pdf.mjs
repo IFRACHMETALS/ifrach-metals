@@ -1,7 +1,6 @@
 // quote_pdf.mjs
 // יוצר PDF מעוצב של בקשת הצעת מחיר. הדפדפן (Chromium) רץ בתוך פונקציית Netlify.
 // הפונקציה מחזירה Buffer של ה-PDF, או זורקת שגיאה. המייל ממשיך לעבוד גם בלי הקובץ.
-import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 import { FONT_REGULAR, FONT_BOLD } from './quote_fonts.mjs';
 import { LOGO_PNG } from './quote_assets.mjs';
@@ -131,15 +130,21 @@ export function quotePdfHtml(q) {
 }
 
 // מפעיל דפדפן ומחזיר PDF. הדפדפן נשמר בין קריאות באותו מופע פונקציה כדי לחסוך זמן הפעלה.
+// החבילה של Chromium טוענת את ספריות המערכת רק כשהיא מזהה סביבת AWS Lambda.
+// Netlify לא מגדיר את המשתנה הזה, לכן מגדירים אותו לפני הטעינה, והחבילה נטענת מאוחר יותר (import דינמי).
 let browserPromise = null;
 async function getBrowser() {
   if (!browserPromise) {
-    browserPromise = (async () => puppeteer.launch({
-      args: chromium.args,
-      executablePath: await chromium.executablePath(),
-      headless: true,
-      defaultViewport: { width: 794, height: 1123 }
-    }))().catch(err => { browserPromise = null; throw err; });
+    browserPromise = (async () => {
+      if (!process.env.AWS_EXECUTION_ENV) process.env.AWS_EXECUTION_ENV = 'AWS_Lambda_nodejs22.x';
+      const { default: chromium } = await import('@sparticuz/chromium');
+      return puppeteer.launch({
+        args: chromium.args,
+        executablePath: await chromium.executablePath(),
+        headless: true,
+        defaultViewport: { width: 794, height: 1123 }
+      });
+    })().catch(err => { browserPromise = null; throw err; });
   }
   return browserPromise;
 }
