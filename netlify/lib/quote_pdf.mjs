@@ -9,16 +9,14 @@ const W = 595.28, H = 841.89, M = 44; // A4 בנקודות
 const C = { ink: '#0F1724', navy: '#152842', blue: '#3B6EA5', muted: '#667085', soft: '#F5F7FA', line: '#E4E8EF', silver: '#98A2B3', body: '#344054', white: '#FFFFFF' };
 const TYPE_LABEL = { pergola: 'פרגולה', gate: 'שער', fence: 'גדר', stairs: 'מדרגות', railing: 'מעקה', other: 'עבודה מיוחדת', special: 'עבודה מיוחדת' };
 
-// מילה עברית מצוירת הפוך כדי שתיראה נכון בציור משמאל לימין. מילים לועזיות ומספרים נשארים כמו שהם.
-const hasHeb = w => /[\u0590-\u05FF]/.test(w);
-const glyphs = w => (hasHeb(w) ? [...w].reverse().join('') : w);
+// כל מילה מצוירת כמו שהיא (בלי היפוך), והמילים מסודרות מימין לשמאל, עם רווח מפורש ביניהן.
 const wordsOf = line => String(line ?? '').split(' ').filter(x => x !== '');
 
 // רוחב שורה שלמה, כולל רווחים בין המילים
 function rtlWidth(doc, line) {
   const words = wordsOf(line);
   const sp = doc.widthOfString(' ');
-  return words.reduce((a, w) => a + doc.widthOfString(glyphs(w)), 0) + sp * Math.max(0, words.length - 1);
+  return words.reduce((a, w) => a + doc.widthOfString(w), 0) + sp * Math.max(0, words.length - 1);
 }
 
 // מצייר שורה מימין לשמאל: המילה הראשונה בלוגיקה נכתבת הכי ימינה
@@ -26,9 +24,8 @@ function drawRtl(doc, line, right, y) {
   const sp = doc.widthOfString(' ');
   let x = right;
   for (const w of wordsOf(line)) {
-    const g = glyphs(w);
-    x -= doc.widthOfString(g);
-    doc.text(g, x, y, { lineBreak: false });
+    x -= doc.widthOfString(w);
+    doc.text(w, x, y, { lineBreak: false });
     x -= sp;
   }
 }
@@ -107,7 +104,7 @@ function draw(doc, q) {
   rtl(doc, 'בקשה להצעת מחיר', R, 134, { size: 20, bold: true, color: C.ink });
   doc.roundedRect(M, 140, 58, 18, 9).fill(C.blue);
   setFont(doc, true, 9, C.white);
-  doc.text(glyphs('חדשה'), M, 144.5, { width: 58, align: 'center', lineBreak: false });
+  doc.text('חדשה', M, 144.5, { width: 58, align: 'center', lineBreak: false });
 
   // פרטי הלקוח
   const fields = [['שם', c.name], ['טלפון', c.phone], ['אימייל', c.email], ['אזור', c.location], ['דרך קשר מועדפת', c.pref]];
@@ -160,7 +157,7 @@ function draw(doc, q) {
     // כמות משמאל
     doc.roundedRect(qx, cy - 19, qtyW, 38, 6).fill(C.soft);
     setFont(doc, false, 8, C.muted);
-    doc.text(glyphs('כמות'), qx, cy - 14, { width: qtyW, align: 'center', lineBreak: false });
+    doc.text('כמות', qx, cy - 14, { width: qtyW, align: 'center', lineBreak: false });
     setFont(doc, true, 13, C.navy);
     doc.text(String(it.qty), qx, cy - 3, { width: qtyW, align: 'center', lineBreak: false });
 
