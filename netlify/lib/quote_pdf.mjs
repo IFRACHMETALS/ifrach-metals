@@ -147,7 +147,7 @@ async function getBrowser() {
     })().catch(err => { browserPromise = null; throw err; });
   }
   return browserPromise;
-}#
+}
 
 export async function buildQuotePdf(q) {
   const browser = await getBrowser();
