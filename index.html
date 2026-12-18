@@ -926,6 +926,12 @@ window.ifrachContentReady = (function applySiteContent() {
     saveBtn.hidden = cancelBtn.hidden = true;
     bar.append(msg, saveBtn, cancelBtn, adminBtn, exitBtn);
     document.body.appendChild(bar);
+    // חלון המידע פתוח בשכבה עליונה, ולכן סרגל השמירה מועבר אליו כשהוא נפתח, אחרת הכפתורים מוסתרים מאחוריו
+    const infoDlg = document.getElementById('infoDlg');
+    if (infoDlg) {
+      document.querySelectorAll('.info-btn').forEach(b => b.addEventListener('click', () => { infoDlg.appendChild(bar); }));
+      infoDlg.addEventListener('close', () => { document.body.appendChild(bar); });
+    }
     const setMsg = t => { msg.textContent = t; };
     adminBtn.addEventListener('click', () => { location.href = '/admin.html#site'; });
     exitBtn.addEventListener('click', () => { location.href = '/'; });
