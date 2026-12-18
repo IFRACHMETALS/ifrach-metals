@@ -22,7 +22,13 @@ export const TEXT_FIELDS = {
 };
 
 // משבצות תמונה. ה-URL נשמר תחת המפתח img_<slot>
-export const IMAGE_SLOTS = ['hero', 'pergola', 'fence', 'stairs'];
+// proj = תמונה של פרויקט בגלריה. הכתובת לא נשמרת תחת img_, אלא ברשימת הפרויקטים.
+export const IMAGE_SLOTS = ['hero', 'pergola', 'fence', 'stairs', 'proj'];
+
+// תחילית הכתובות הציבוריות של דלי התמונות. משמשת לבדיקה שכתובת תמונה באמת מהדלי הזה.
+export function storagePrefix() {
+  return SB_URL + '/storage/v1/object/public/' + BUCKET + '/';
+}
 
 function need() {
   if (!SB_URL || !SB_KEY) throw new Error('חסר במשתני הסביבה: SUPABASE_URL או SUPABASE_SERVICE_KEY (ב-Netlify)');
